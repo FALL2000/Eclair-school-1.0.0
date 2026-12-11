@@ -32,9 +32,10 @@ export class TranslationService {
     return this.translate.currentLang || this.translate.defaultLang;
   }
 
-  instant(key: string, interpolateParams?: Object): string {
+  instant(key: string, interpolateParams?: object): string {
     return this.translate.instant(key, interpolateParams);
   }
 }
+
 
 
