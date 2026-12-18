@@ -19,31 +19,27 @@ function isPublicAuthRequest(url: string): boolean {
   return PUBLIC_AUTH_PATHS.some((path) => url.includes(path));
 }
 
-function readAccessToken(store: Store): string | null {
-  let token: string | null = null;
-  store
-    .select(selectAccessToken)
-    .pipe(take(1))
-    .subscribe((value) => {
-      token = value;
-    });
-  return token;
-}
-
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const store = inject(Store);
   const router = inject(Router);
   const refreshCoordinator = inject(AuthRefreshCoordinator);
 
   const skipAuth = isPublicAuthRequest(request.url);
-  const accessToken = skipAuth ? null : readAccessToken(store);
+  const request$ = skipAuth
+    ? next(request.clone({ withCredentials: true }))
+    : store.select(selectAccessToken).pipe(
+        take(1),
+        switchMap((accessToken) =>
+          next(
+            request.clone({
+              withCredentials: true,
+              setHeaders: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+            }),
+          ),
+        ),
+      );
 
-  const authorized = request.clone({
-    withCredentials: true,
-    setHeaders: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
-  });
-
-  return next(authorized).pipe(
+  return request$.pipe(
     catchError((error: unknown) => {
       if (!(error instanceof HttpErrorResponse) || error.status !== 401 || skipAuth) {
         return throwError(() => error);

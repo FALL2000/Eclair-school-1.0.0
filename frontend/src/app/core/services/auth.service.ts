@@ -1,42 +1,56 @@
-import { HttpBackend, HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
 import { API_BASE_URL } from '../api';
 import { AccessTokenResponse, AuthUser } from '../../state/auth/auth.models';
 
+export interface SchoolInformation {
+  libelle: string;
+  ville: string;
+  quartier: string;
+  logo: string | null;
+}
+
 /**
  * Appels d'authentification.
- * Login, refresh et logout passent par HttpBackend pour ne jamais être rejoués
- * par l'intercepteur (évite les boucles 401 et n'attache pas un jeton expiré).
+ * Login, refresh et logout passent par HttpClient ; l'intercepteur d'authentification
+ * les reconnaît comme routes publiques et ne tente pas de renouvellement dessus.
  * Le refresh token reste dans le cookie HttpOnly posé par l'API.
  */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
-  private readonly rawHttp = new HttpClient(inject(HttpBackend));
 
   login(username: string, password: string): Observable<AccessTokenResponse> {
     const body = new HttpParams().set('username', username).set('password', password);
-    return this.rawHttp.post<AccessTokenResponse>(`${API_BASE_URL}/auth/login`, body, {
+    return this.http.post<AccessTokenResponse>(`${API_BASE_URL}/auth/login`, body, {
       withCredentials: true,
     });
   }
 
   refresh(): Observable<AccessTokenResponse> {
-    return this.rawHttp.post<AccessTokenResponse>(`${API_BASE_URL}/auth/refresh`, null, {
+    return this.http.post<AccessTokenResponse>(`${API_BASE_URL}/auth/refresh`, null, {
       withCredentials: true,
     });
   }
 
   logout(): Observable<void> {
-    return this.rawHttp
+    return this.http
       .post(`${API_BASE_URL}/auth/logout`, null, { withCredentials: true })
       .pipe(map(() => undefined));
   }
 
-  me(): Observable<AuthUser> {
-    return this.http.get<AuthUser>(`${API_BASE_URL}/user/me`);
+  me(accessToken?: string): Observable<AuthUser> {
+    return this.http.get<AuthUser>(`${API_BASE_URL}/user/me`, {
+      ...(accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : {}),
+    });
+  }
+
+  schoolInformation(): Observable<SchoolInformation> {
+    return this.http.get<SchoolInformation>(`${API_BASE_URL}/etablissement`, {
+      withCredentials: true,
+    });
   }
 }
 

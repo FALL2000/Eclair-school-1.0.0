@@ -1,0 +1,105 @@
+<main class="login-page">
+  <section class="login-side" aria-label="Eclair School">
+    <a class="brand brand-light" routerLink="/login" aria-label="Eclair School">
+      <img src="/logo.svg" alt="" width="40" height="40" />
+      <span class="brand-name"><strong>Eclair</strong> <span>School</span></span>
+    </a>
+
+    <div class="side-content">
+      <h1>{{ 'login.accroche' | translate }}</h1>
+      <p>{{ 'login.texte' | translate }}</p>
+      <ul class="login-features">
+        <li><i class="pi pi-users" aria-hidden="true"></i><span>{{ 'login.f1' | translate }}</span></li>
+        <li><i class="pi pi-chart-bar" aria-hidden="true"></i><span>{{ 'login.f2' | translate }}</span></li>
+        <li><i class="pi pi-wallet" aria-hidden="true"></i><span>{{ 'login.f3' | translate }}</span></li>
+      </ul>
+    </div>
+
+    <p class="copyright">© 2026 Eclair School</p>
+  </section>
+
+  <section class="login-panel">
+    <div class="login-tools" [attr.aria-label]="'c.langue' | translate">
+      <fieldset class="language-switch" [attr.aria-label]="'c.langue' | translate">
+        <button type="button" [class.active]="(language$ | async) === 'fr'" (click)="setLanguage('fr')">FR</button>
+        <button type="button" [class.active]="(language$ | async) === 'en'" (click)="setLanguage('en')">EN</button>
+      </fieldset>
+      <button class="theme-button" type="button" (click)="toggleTheme()" [attr.aria-label]="(isDark() ? 'c.modeClair' : 'c.modeSombre') | translate" [title]="(isDark() ? 'c.modeClair' : 'c.modeSombre') | translate">
+        <i class="pi" [class.pi-sun]="isDark()" [class.pi-moon]="!isDark()" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <form class="login-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <a class="brand brand-mobile" routerLink="/login" aria-label="Eclair School">
+        <img src="/logo.svg" alt="" width="40" height="40" />
+        <span class="brand-name"><strong>Eclair</strong> <span>School</span></span>
+      </a>
+
+      @if (school$ | async; as school) {
+        <div class="school-card">
+          <img [src]="school.logo || '/logo.svg'" alt="" width="42" height="42" />
+          <div><strong>{{ school.libelle }}</strong><span>{{ school.ville }} · {{ school.quartier }}</span></div>
+        </div>
+      }
+
+      <header class="form-heading">
+        <h2>{{ 'login.titre' | translate }}</h2>
+        <p>{{ 'login.sousTitre' | translate }}</p>
+      </header>
+
+      <div class="field">
+        <label for="login-username">{{ 'login.utilisateur' | translate }}</label>
+        <div class="input-icon">
+          <i class="pi pi-user" aria-hidden="true"></i>
+          <input
+            id="login-username"
+            class="text-input"
+            type="text"
+            formControlName="username"
+            autocomplete="username"
+            [attr.aria-invalid]="form.controls.username.invalid && form.controls.username.touched"
+            [attr.aria-describedby]="form.controls.username.invalid && form.controls.username.touched ? 'username-error' : null"
+          />
+        </div>
+        @if (form.controls.username.invalid && form.controls.username.touched) {
+          <small class="field-error" id="username-error">{{ 'login.errIdentifiant' | translate }}</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="login-password">{{ 'login.motDePasse' | translate }}</label>
+        <div class="input-icon">
+          <i class="pi pi-lock" aria-hidden="true"></i>
+          <input
+            id="login-password"
+            class="text-input"
+            type="password"
+            formControlName="password"
+            autocomplete="current-password"
+            [attr.aria-invalid]="form.controls.password.invalid && form.controls.password.touched"
+            [attr.aria-describedby]="form.controls.password.invalid && form.controls.password.touched ? 'password-error' : null"
+          />
+        </div>
+        @if (form.controls.password.invalid && form.controls.password.touched) {
+          <small class="field-error" id="password-error">{{ 'login.errMotDePasse' | translate }}</small>
+        }
+      </div>
+
+      @if (error$ | async; as error) {
+        <div class="message danger" role="alert"><i class="pi pi-exclamation-circle" aria-hidden="true"></i><span>{{ error }}</span></div>
+      }
+
+      <button class="submit-button" type="submit" [disabled]="(loading$ | async) === true">
+        @if (loading$ | async) {
+          <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+          <span>{{ 'login.connexionEnCours' | translate }}</span>
+        } @else {
+          <i class="pi pi-sign-in" aria-hidden="true"></i>
+          <span>{{ 'login.connexion' | translate }}</span>
+        }
+      </button>
+
+      <div class="message info"><i class="pi pi-info-circle" aria-hidden="true"></i><span>{{ 'login.demo' | translate }}</span></div>
+    </form>
+  </section>
+</main>

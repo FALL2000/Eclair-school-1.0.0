@@ -1,5 +1,6 @@
 {
   "app.titre": "Gestion scolaire",
+  "errors.server": "Une erreur s'est produite. Veuillez contacter le support.",
   "c.accesRefuse": "Accès refusé",
   "c.accesRefuseTexte": "Votre rôle ne dispose pas de la permission nécessaire pour cet écran.",
   "c.actif": "Actif",
@@ -153,7 +154,10 @@
   "login.utilisateur": "Nom d'utilisateur",
   "login.motDePasse": "Mot de passe",
   "login.connexion": "Se connecter",
-  "login.demo": "Maquette : cliquez simplement sur « Se connecter ». Le rôle se change ensuite dans le menu utilisateur.",
+  "login.connexionEnCours": "Connexion en cours…",
+  "login.errIdentifiant": "Saisissez votre nom d'utilisateur.",
+  "login.errMotDePasse": "Saisissez votre mot de passe.",
+  "login.demo": "Utilisez les identifiants fournis par l'administration de votre établissement.",
   "login.bienvenue": "Bienvenue",
   "login.bienvenueTexte": "Connexion réussie.",
   "dash.bonjour": "Bonjour {nom}",

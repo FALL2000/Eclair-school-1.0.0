@@ -8,6 +8,11 @@ export const login = createAction(
 
 export const loginSuccess = createAction(
   '[Auth] Login Success',
+  props<{ accessToken: string; user: AuthUser }>(),
+);
+
+export const loginTokenReceived = createAction(
+  '[Auth] Login Token Received',
   props<{ accessToken: string }>(),
 );
 
@@ -23,7 +28,4 @@ export const accessTokenRefreshed = createAction(
 
 export const logout = createAction('[Auth] Logout');
 
-export const loadUserSuccess = createAction(
-  '[Auth] Load User Success',
-  props<{ user: AuthUser }>(),
-);
+export const clearAuthError = createAction('[Auth] Clear Error');

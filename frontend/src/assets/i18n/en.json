@@ -1,5 +1,6 @@
 {
   "app.titre": "School management",
+  "errors.server": "An error occurred. Please contact support.",
   "c.accesRefuse": "Access denied",
   "c.accesRefuseTexte": "Your role does not have the permission required for this screen.",
   "c.actif": "Active",
@@ -153,7 +154,10 @@
   "login.utilisateur": "Username",
   "login.motDePasse": "Password",
   "login.connexion": "Sign in",
-  "login.demo": "Mockup: just click “Sign in”. You can then change the role from the user menu.",
+  "login.connexionEnCours": "Signing in…",
+  "login.errIdentifiant": "Enter your username.",
+  "login.errMotDePasse": "Enter your password.",
+  "login.demo": "Use the sign-in credentials provided by your school's administrator.",
   "login.bienvenue": "Welcome",
   "login.bienvenueTexte": "Signed in successfully.",
   "dash.bonjour": "Hello {nom}",

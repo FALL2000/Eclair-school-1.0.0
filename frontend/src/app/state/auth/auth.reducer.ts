@@ -1,10 +1,11 @@
 import { createReducer, on } from '@ngrx/store';
 import {
   accessTokenRefreshed,
-  loadUserSuccess,
+  clearAuthError,
   login,
   loginFailure,
   loginSuccess,
+  loginTokenReceived,
   logout,
 } from './auth.actions';
 import { AuthUser } from './auth.models';
@@ -32,10 +33,19 @@ export const authReducer = createReducer(
     loading: true,
     error: null,
   })),
-  on(loginSuccess, (state, { accessToken }) => ({
+  on(loginTokenReceived, (state, { accessToken }) => ({
+    ...state,
+    accessToken,
+  })),
+  on(clearAuthError, (state) => ({
+    ...state,
+    error: null,
+  })),
+  on(loginSuccess, (state, { accessToken, user }) => ({
     ...state,
     isAuthenticated: true,
     accessToken,
+    user,
     loading: false,
     error: null,
   })),
@@ -49,10 +59,4 @@ export const authReducer = createReducer(
     error,
   })),
   on(logout, () => initialAuthState),
-  on(loadUserSuccess, (state, { user }) => ({
-    ...state,
-    user,
-    isAuthenticated: true,
-    loading: false,
-  })),
 );

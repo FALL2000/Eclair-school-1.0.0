@@ -1,16 +1,37 @@
 import { TestBed } from '@angular/core/testing';
+import { PLATFORM_ID } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 
-import { Translation } from './translation';
+import { TranslationService } from './translation';
 
-describe('Translation', () => {
-  let service: Translation;
+describe('TranslationService', () => {
+  let service: TranslationService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(Translation);
+    const translateService = {
+      addLangs: vi.fn(),
+      setDefaultLang: vi.fn(),
+      use: vi.fn(),
+      currentLang: 'fr',
+      defaultLang: 'fr',
+      instant: vi.fn((key: string) => key),
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        TranslationService,
+        { provide: TranslateService, useValue: translateService },
+        { provide: PLATFORM_ID, useValue: 'server' },
+      ],
+    });
+    service = TestBed.inject(TranslationService);
   });
 
   it('should be created', () => {
     expect(service).toBeTruthy();
+  });
+
+  it('should expose the current language', () => {
+    expect(service.getCurrentLang()).toBe('fr');
   });
 });
