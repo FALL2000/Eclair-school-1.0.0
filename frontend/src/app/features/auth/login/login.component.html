@@ -9,9 +9,9 @@
       <h1>{{ 'login.accroche' | translate }}</h1>
       <p>{{ 'login.texte' | translate }}</p>
       <ul class="login-features">
-        <li><i class="pi pi-users" aria-hidden="true"></i><span>{{ 'login.f1' | translate }}</span></li>
-        <li><i class="pi pi-chart-bar" aria-hidden="true"></i><span>{{ 'login.f2' | translate }}</span></li>
-        <li><i class="pi pi-wallet" aria-hidden="true"></i><span>{{ 'login.f3' | translate }}</span></li>
+        <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m6-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm10 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>{{ 'login.f1' | translate }}</span></li>
+        <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 14l4-4 4 4 6-7"/></svg><span>{{ 'login.f2' | translate }}</span></li>
+        <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg><span>{{ 'login.f3' | translate }}</span></li>
       </ul>
     </div>
 
@@ -25,7 +25,11 @@
         <button type="button" [class.active]="(language$ | async) === 'en'" (click)="setLanguage('en')">EN</button>
       </fieldset>
       <button class="theme-button" type="button" (click)="toggleTheme()" [attr.aria-label]="(isDark() ? 'c.modeClair' : 'c.modeSombre') | translate" [title]="(isDark() ? 'c.modeClair' : 'c.modeSombre') | translate">
-        <i class="pi" [class.pi-sun]="isDark()" [class.pi-moon]="!isDark()" aria-hidden="true"></i>
+        @if (isDark()) {
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        } @else {
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>
+        }
       </button>
     </div>
 
@@ -50,7 +54,7 @@
       <div class="field">
         <label for="login-username">{{ 'login.utilisateur' | translate }}</label>
         <div class="input-icon">
-          <i class="pi pi-user" aria-hidden="true"></i>
+          <svg class="icon input-icon-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m6-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/></svg>
           <input
             id="login-username"
             class="text-input"
@@ -69,7 +73,7 @@
       <div class="field">
         <label for="login-password">{{ 'login.motDePasse' | translate }}</label>
         <div class="input-icon">
-          <i class="pi pi-lock" aria-hidden="true"></i>
+          <svg class="icon input-icon-symbol" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           <input
             id="login-password"
             class="text-input"
@@ -86,20 +90,20 @@
       </div>
 
       @if (error$ | async; as error) {
-        <div class="message danger" role="alert"><i class="pi pi-exclamation-circle" aria-hidden="true"></i><span>{{ error }}</span></div>
+        <div class="message danger" role="alert"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg><span>{{ error }}</span></div>
       }
 
       <button class="submit-button" type="submit" [disabled]="(loading$ | async) === true">
         @if (loading$ | async) {
-          <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+          <svg class="icon spin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10"/></svg>
           <span>{{ 'login.connexionEnCours' | translate }}</span>
         } @else {
-          <i class="pi pi-sign-in" aria-hidden="true"></i>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m9-9h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-6"/></svg>
           <span>{{ 'login.connexion' | translate }}</span>
         }
       </button>
 
-      <div class="message info"><i class="pi pi-info-circle" aria-hidden="true"></i><span>{{ 'login.demo' | translate }}</span></div>
+      <div class="message info"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v5m0-8h.01"/></svg><span>{{ 'login.demo' | translate }}</span></div>
     </form>
   </section>
 </main>

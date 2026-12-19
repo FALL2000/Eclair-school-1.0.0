@@ -22,9 +22,10 @@ export class TranslationService {
   }
 
   use(lang: string): void {
-    this.translate.use(lang);
+    const supportedLanguage = lang === 'en' ? 'en' : 'fr';
+    this.translate.use(supportedLanguage);
     if (isPlatformBrowser(this.platformId)) {
-      localStorage.setItem('eclair_lang', lang);
+      localStorage.setItem('eclair_lang', supportedLanguage);
     }
   }
 
