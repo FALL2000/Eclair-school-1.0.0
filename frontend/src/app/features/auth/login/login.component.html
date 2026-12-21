@@ -39,12 +39,7 @@
         <span class="brand-name"><strong>Eclair</strong> <span>School</span></span>
       </a>
 
-      @if (school$ | async; as school) {
-        <div class="school-card">
-          <img [src]="school.logo || '/logo.svg'" alt="" width="42" height="42" />
-          <div><strong>{{ school.libelle }}</strong><span>{{ school.ville }} · {{ school.quartier }}</span></div>
-        </div>
-      }
+      <app-school-identity />
 
       <header class="form-heading">
         <h2>{{ 'login.titre' | translate }}</h2>
@@ -77,12 +72,25 @@
           <input
             id="login-password"
             class="text-input"
-            type="password"
+            [type]="isPasswordVisible() ? 'text' : 'password'"
             formControlName="password"
             autocomplete="current-password"
             [attr.aria-invalid]="form.controls.password.invalid && form.controls.password.touched"
             [attr.aria-describedby]="form.controls.password.invalid && form.controls.password.touched ? 'password-error' : null"
           />
+          <button
+            class="password-toggle"
+            type="button"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="(isPasswordVisible() ? 'login.masquerMotDePasse' : 'login.afficherMotDePasse') | translate"
+            [attr.aria-pressed]="isPasswordVisible()"
+          >
+            @if (isPasswordVisible()) {
+              <i class="pi pi-eye-slash" aria-hidden="true"></i>
+            } @else {
+              <i class="pi pi-eye" aria-hidden="true"></i>
+            }
+          </button>
         </div>
         @if (form.controls.password.invalid && form.controls.password.touched) {
           <small class="field-error" id="password-error">{{ 'login.errMotDePasse' | translate }}</small>
@@ -90,7 +98,7 @@
       </div>
 
       @if (error$ | async; as error) {
-        <div class="message danger" role="alert"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg><span>{{ error }}</span></div>
+        <div class="message danger" role="alert"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg><span>{{ error | translate }}</span></div>
       }
 
       <button class="submit-button" type="submit" [disabled]="(loading$ | async) === true">

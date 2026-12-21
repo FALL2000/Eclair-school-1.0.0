@@ -16,7 +16,7 @@ class AuthService:
             user = self.user_repository.findByUsername(form_data.username)
             if not user or not verify_password(form_data.password, user[0].password):
                 raise HTTPException(status_code=401, detail={
-                    "error_code": "INCORRECT_CREDENTIALS", "message": "Email ou mot de passe incorrect."
+                    "error_code": "INCORRECT_CREDENTIALS", "message": "Nom d'utilisateur ou mot de passe incorrect."
                 })
             if not user[0].is_active:
                 raise HTTPException(status_code=403, detail={

@@ -6,10 +6,18 @@ import { API_BASE_URL } from '../api';
 import { AccessTokenResponse, AuthUser } from '../../state/auth/auth.models';
 
 export interface SchoolInformation {
+  id: number;
   libelle: string;
   ville: string;
   quartier: string;
   logo: string | null;
+}
+
+export interface SchoolYearInformation {
+  id: number;
+  code: string;
+  libelle: string;
+  is_cloture: boolean;
 }
 
 /**
@@ -52,20 +60,30 @@ export class AuthService {
       withCredentials: true,
     });
   }
+
+  schoolYear(): Observable<SchoolYearInformation> {
+    return this.http.get<SchoolYearInformation>(`${API_BASE_URL}/annee/annee-scolaire`, {
+      withCredentials: true,
+    });
+  }
 }
 
 export function authErrorMessage(error: unknown): string {
   if (error instanceof HttpErrorResponse) {
     const detail = error.error?.detail;
-    if (typeof detail === 'string' && detail.trim()) {
-      return detail;
-    }
-    if (detail && typeof detail === 'object' && typeof detail.message === 'string') {
-      return detail.message;
+    if (detail && typeof detail === 'object' && typeof detail.error_code === 'string') {
+      switch (detail.error_code) {
+        case 'INCORRECT_CREDENTIALS':
+          return 'login.erreurIdentifiantsIncorrects';
+        case 'USER_DESACTIVE':
+          return 'login.erreurCompteDesactive';
+        default:
+          return 'login.erreurAuthentification';
+      }
     }
     if (error.status === 0) {
-      return 'Impossible de joindre le serveur.';
+      return 'login.erreurServeurInjoignable';
     }
   }
-  return 'Authentification impossible.';
+  return 'login.erreurAuthentification';
 }

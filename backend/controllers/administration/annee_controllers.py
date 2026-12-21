@@ -81,7 +81,6 @@ def update_annee(
 )
 def get_annee_scolaire(
     annee_service: Annotated[AnneeService, Depends(get_annee_service)],
-    _: Annotated[dict[str, Any], Depends(require_permission(Module.ANNEE, Action.CONSULTER))]
 ):
     annee_scolaire = annee_service.get_annee_scolaire()
     return annee_scolaire[0]

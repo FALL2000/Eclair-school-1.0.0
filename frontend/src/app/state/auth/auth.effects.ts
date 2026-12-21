@@ -25,12 +25,12 @@ export class AuthEffects {
       exhaustMap(({ username, password }) => {
         const trimmedUsername = username.trim();
         if (!trimmedUsername || !password) {
-          return of(loginFailure({ error: 'Identifiants requis.' }));
+          return of(loginFailure({ error: 'login.erreurIdentifiantsRequis' }));
         }
         return this.authService.login(trimmedUsername, password).pipe(
           switchMap((response) => {
             if (!response?.access_token) {
-              return of(loginFailure({ error: 'Réponse de connexion invalide.' }));
+              return of(loginFailure({ error: 'login.erreurAuthentification' }));
             }
             return of(loginTokenReceived({ accessToken: response.access_token }));
           }),

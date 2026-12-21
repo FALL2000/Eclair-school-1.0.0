@@ -1,0 +1,57 @@
+.school-card {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.school-year {
+  margin-left: auto;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.school-card img {
+  flex: none;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.school-details {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.school-details strong {
+  overflow-wrap: anywhere;
+  color: #0f172a;
+  font-size: 13px;
+}
+
+.school-details span {
+  color: #64748b;
+  font-size: 11px;
+}
+
+:host-context([data-theme='dark']) .school-card {
+  border-color: #334155;
+  background: #1e293b;
+}
+
+:host-context([data-theme='dark']) .school-details strong {
+  color: #e2e8f0;
+}
+
+:host-context([data-theme='dark']) .school-details span {
+  color: #94a3b8;
+}
+
+:host-context([data-theme='dark']) .school-year {
+  color: #94a3b8;
+}

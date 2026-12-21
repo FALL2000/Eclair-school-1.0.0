@@ -1,0 +1,24 @@
+@if (identity$ | async; as identity) {
+  <section class="school-card" aria-label="Établissement scolaire">
+    @if (identity.school; as school) {
+      <img
+        [src]="school.logo || '/logo.svg'"
+        (error)="onLogoError($event)"
+        [alt]="'Logo ' + school.libelle"
+        width="42"
+        height="42"
+      />
+      <div class="school-details">
+        <strong>{{ school.libelle }}</strong>
+        <span>{{ school.ville }} · {{ school.quartier }}</span>
+      </div>
+    } @else {
+      <div class="school-details">
+        <strong>{{ 'login.aucuneConfigurationEtablissement' | translate }}</strong>
+      </div>
+    }
+    @if (identity.year; as year) {
+      <span class="school-year">{{ 'c.anneeScolaire' | translate }} {{ year.libelle }}</span>
+    }
+  </section>
+}

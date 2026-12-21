@@ -1,1 +1,5 @@
 .vscode/
+
+# Logos d'établissement locaux (les assets publics partagés restent versionnés).
+/frontend/public/logos/*
+!/frontend/public/logos/.gitkeep

@@ -1,2 +1,2 @@
-/** Préfixe des routes FastAPI (`settings.api_prefix`). */
-export const API_BASE_URL = '/api';
+/** Préfixe des routes FastAPI (`API_PREFIX` dans la configuration backend). */
+export const API_BASE_URL = '/api/v1';

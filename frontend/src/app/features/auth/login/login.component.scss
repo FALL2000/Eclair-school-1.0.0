@@ -43,6 +43,10 @@
 .login-page .icon { display: inline-block; width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
 .login-page .login-features .icon { display: block; width: 34px; height: 34px; padding: 9px; color: #eff6ff; stroke: #eff6ff; }
 .login-page .input-icon-symbol { position: absolute; z-index: 1; top: 50%; left: 11px; width: 13px; height: 13px; color: #64748b; transform: translateY(-50%); pointer-events: none; }
+.login-page .password-toggle { position: absolute; top: 50%; right: 4px; display: grid; width: 30px; height: 30px; place-items: center; border: 0; border-radius: 4px; color: #64748b; background: transparent; cursor: pointer; transform: translateY(-50%); }
+.login-page .password-toggle:hover { color: #1d4ed8; background: #eff6ff; }
+.login-page .password-toggle:focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; }
+.login-page #login-password { padding-right: 40px; }
 .login-page .spin { animation: login-spin .9s linear infinite; }
 @keyframes login-spin { to { transform: rotate(360deg); } }
 
@@ -88,6 +92,8 @@
 :host-context([data-theme='dark']) .school-card span { color: #94a3b8; }
 :host-context([data-theme='dark']) .field label { color: #cbd5e1; }
 :host-context([data-theme='dark']) .text-input { border-color: #475569; color: #f1f5f9; background: #1e293b; }
+:host-context([data-theme='dark']) .login-page .password-toggle { color: #cbd5e1; }
+:host-context([data-theme='dark']) .login-page .password-toggle:hover { color: #bfdbfe; background: #334155; }
 :host-context([data-theme='dark']) .text-input:focus { border-color: #60a5fa !important; box-shadow: 0 0 0 3px rgb(96 165 250 / 35%) !important; }
 
 @media (max-width: 900px) {
