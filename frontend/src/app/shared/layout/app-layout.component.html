@@ -1,0 +1,98 @@
+<div class="app-layout" [class.sidebar-collapsed]="sidebarCollapsed()">
+  @if (sidebarOpen()) {
+    <button class="sidebar-backdrop" type="button" aria-label="{{ 'nav.fermerMenu' | translate }}" (click)="closeSidebar()"></button>
+  }
+
+  <aside class="sidebar" [class.sidebar-open]="sidebarOpen()" aria-label="{{ 'nav.navigation' | translate }}">
+    <div class="sidebar-brand">
+      <a class="brand" routerLink="/dashboard" (click)="closeSidebar()" aria-label="Eclair School">
+        <img src="/logo.svg" width="34" height="34" alt="" />
+        <span><strong>Eclair</strong> School</span>
+      </a>
+      <button class="icon-button mobile-close" type="button" (click)="closeSidebar()" aria-label="{{ 'nav.fermerMenu' | translate }}">
+        <i class="pi pi-times" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <app-school-identity />
+
+    <nav class="navigation" [attr.aria-label]="'nav.navigation' | translate">
+      @if (user$ | async; as authUser) {
+        @for (group of groups; track group.label) {
+          @let items = visibleItems(group.items, authUser.permissions, authUser.is_super_admin);
+          @if (items.length) {
+            <section class="navigation-group">
+              <h2>{{ group.label | translate }}</h2>
+              @for (item of items; track item.path) {
+                <a class="navigation-link" [routerLink]="'/' + item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeSidebar()">
+                  <i class="pi" [class]="'pi ' + item.icon" aria-hidden="true"></i>
+                  <span>{{ item.label | translate }}</span>
+                </a>
+              }
+            </section>
+          }
+        }
+      }
+    </nav>
+
+    <div class="sidebar-footer"><i class="pi pi-calendar" aria-hidden="true"></i><span>{{ 'c.anneeScolaire' | translate }} {{ (schoolYear$ | async)?.libelle ?? '' }}</span></div>
+  </aside>
+
+  <div class="layout-main">
+    <header class="topbar">
+      <button class="icon-button menu-toggle" type="button" (click)="toggleSidebar()" aria-label="{{ 'nav.afficherMenu' | translate }}">
+        <i class="pi pi-bars" aria-hidden="true"></i>
+      </button>
+      <button class="icon-button desktop-collapse" type="button" (click)="collapseSidebar()" [attr.aria-label]="(sidebarCollapsed() ? 'nav.afficherMenu' : 'nav.masquerMenu') | translate">
+        <i class="pi pi-bars" aria-hidden="true"></i>
+      </button>
+
+      @if (sidebarCollapsed()) {
+        <a class="topbar-brand" routerLink="/dashboard" aria-label="Eclair School">
+          <img src="/logo.svg" width="30" height="30" alt="" />
+          <span><strong>Eclair</strong> School</span>
+        </a>
+      }
+
+      <div class="breadcrumb"><i class="pi pi-home" aria-hidden="true"></i><span>{{ ((currentLabel$ | async) ?? 'nav.navigation') | translate }}</span></div>
+      <div class="topbar-spacer"></div>
+
+      @if (schoolYear$ | async; as schoolYear) {
+        <span class="school-year-badge"><i class="pi pi-calendar" aria-hidden="true"></i>{{ schoolYear.libelle }}</span>
+      }
+      <div class="language-switch" [attr.aria-label]="'c.langue' | translate">
+        <button type="button" [class.active]="(language$ | async) === 'fr'" (click)="setLanguage('fr')">FR</button>
+        <button type="button" [class.active]="(language$ | async) === 'en'" (click)="setLanguage('en')">EN</button>
+      </div>
+      <button class="icon-button theme-toggle" type="button" (click)="toggleTheme()" [attr.aria-label]="(isDark() ? 'c.modeClair' : 'c.modeSombre') | translate">
+        <i class="pi" [class.pi-sun]="isDark()" [class.pi-moon]="!isDark()" aria-hidden="true"></i>
+      </button>
+
+      @if (user$ | async; as authUser) {
+        <div class="user-menu-container">
+          <button class="user-chip" type="button" (click)="toggleUserMenu()" [attr.aria-expanded]="userMenuOpen()" aria-haspopup="menu">
+            <span class="user-avatar" aria-hidden="true">{{ userInitials(authUser.user) }}</span>
+            <span class="user-details">
+              <strong>{{ userDisplayName(authUser.user) }}</strong>
+              <span>{{ authUser.is_super_admin ? ('role.superAdmin' | translate) : (authUser.roles[0] || '') }}</span>
+            </span>
+            <i class="pi pi-angle-down user-chevron" [class.expanded]="userMenuOpen()" aria-hidden="true"></i>
+          </button>
+          @if (userMenuOpen()) {
+            <nav class="user-popup" [attr.aria-label]="'nav.menuUtilisateur' | translate">
+              <a class="popup-item" routerLink="/profil" (click)="closeUserMenu()">
+                <i class="pi pi-user" aria-hidden="true"></i><span>{{ 'nav.profil' | translate }}</span>
+              </a>
+              <hr class="popup-separator" />
+              <button class="popup-item signout-item" type="button" (click)="signOut()">
+                <i class="pi pi-sign-out" aria-hidden="true"></i><span>{{ 'c.deconnexion' | translate }}</span>
+              </button>
+            </nav>
+          }
+        </div>
+      }
+    </header>
+
+    <main class="page-content"><router-outlet /></main>
+  </div>
+</div>

@@ -3,6 +3,8 @@ export interface AuthUser {
   user: {
     id: number;
     username: string;
+    nom?: string | null;
+    prenom?: string | null;
     is_active: boolean;
   };
   roles: string[];

@@ -103,6 +103,9 @@ body {
 .login-page .message .icon { flex: none; margin-top: .12rem; }
 .message.info { color: #0369a1; background: #e0f2fe; }
 .message.danger { color: #b91c1c; background: #fee2e2; }
+.school-year-badge { display: inline-flex; flex: none; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; color: #0369a1; background: #e0f2fe; font-size: 12px; font-weight: 700; line-height: 1.45; white-space: nowrap; }
+[data-theme='dark'] .school-year-badge { color: #e0f2fe; background: #164e63; }
+@media (max-width: 900px) { .school-year-badge { display: none; } }
 [data-theme='dark'] .login-page { color: #e2e8f0; background: #0f172a; }
 [data-theme='dark'] .login-side { background: #172554; }
 [data-theme='dark'] .login-panel { background: #0f172a; }
