@@ -11,6 +11,11 @@ export const loginSuccess = createAction(
   props<{ accessToken: string; user: AuthUser }>(),
 );
 
+export const authSessionRestored = createAction(
+  '[Auth] Session Restored',
+  props<{ accessToken: string; user: AuthUser }>(),
+);
+
 export const loginTokenReceived = createAction(
   '[Auth] Login Token Received',
   props<{ accessToken: string }>(),

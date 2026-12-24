@@ -3,7 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { provideEffects } from '@ngrx/effects';
-import { provideStore } from '@ngrx/store';
+import { provideStore, Store } from '@ngrx/store';
 import { providePrimeNG } from 'primeng/config';
 import Aura from '@primeng/themes/aura';
 import { definePreset } from '@primeng/themes';
@@ -16,6 +16,8 @@ import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { serverErrorInterceptor } from './core/interceptors/server-error.interceptor';
 import { AuthEffects } from './state/auth/auth.effects';
 import { authReducer } from './state/auth/auth.reducer';
+import { AuthService } from './core/services/auth.service';
+import { authSessionRestored } from './state/auth/auth.actions';
 
 class LocalTranslateLoader implements TranslateLoader {
   getTranslation(language: string): Observable<Record<string, string>> {
@@ -60,6 +62,21 @@ export const appConfig: ApplicationConfig = {
         ? document.defaultView?.localStorage.getItem('eclair_lang')
         : null;
       return firstValueFrom(translate.use(savedLanguage === 'en' ? 'en' : 'fr'));
+    }),
+    provideAppInitializer(async () => {
+      const platformId = inject(PLATFORM_ID);
+      if (!isPlatformBrowser(platformId)) return;
+
+      const authService = inject(AuthService);
+      const store = inject(Store);
+      try {
+        const tokenResponse = await firstValueFrom(authService.refresh());
+        if (!tokenResponse.access_token) return;
+        const user = await firstValueFrom(authService.me(tokenResponse.access_token));
+        store.dispatch(authSessionRestored({ accessToken: tokenResponse.access_token, user }));
+      } catch {
+        // Pas de cookie valide : on laisse les routes protégées rediriger vers /login.
+      }
     }),
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),

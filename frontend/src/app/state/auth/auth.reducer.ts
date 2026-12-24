@@ -1,6 +1,7 @@
 import { createReducer, on } from '@ngrx/store';
 import {
   accessTokenRefreshed,
+  authSessionRestored,
   clearAuthError,
   login,
   loginFailure,
@@ -42,6 +43,14 @@ export const authReducer = createReducer(
     error: null,
   })),
   on(loginSuccess, (state, { accessToken, user }) => ({
+    ...state,
+    isAuthenticated: true,
+    accessToken,
+    user,
+    loading: false,
+    error: null,
+  })),
+  on(authSessionRestored, (state, { accessToken, user }) => ({
     ...state,
     isAuthenticated: true,
     accessToken,

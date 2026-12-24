@@ -6,8 +6,11 @@ from sqlmodel import Session
 from common.dependencies import get_db
 from repositories.administration.user_repository import UserRepository
 from services.authentication.auth_service import AuthService
+from config.settings import get_settings
 
 router = APIRouter()
+settings = get_settings()
+SECURE_REFRESH_COOKIE = settings.app_env.strip().lower() not in {"dev", "development", "local"}
 
 
 def get_auth_service(db: Session = Depends(get_db)):
@@ -38,7 +41,7 @@ def login(
             key="refreshToken",
             value=refresh_token,
             httponly=True,
-            secure=True,
+            secure=SECURE_REFRESH_COOKIE,
             samesite="lax",
             max_age=7 * 24 * 60 * 60  # 7 jours
         )
@@ -83,7 +86,7 @@ def logout(response: Response):
     response.delete_cookie(
         key="refreshToken",
         httponly=True,
-        secure=False,
+        secure=SECURE_REFRESH_COOKIE,
         samesite="lax"
     )
     return {"message": "Déconnexion réussie"}
