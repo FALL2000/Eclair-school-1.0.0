@@ -26,6 +26,8 @@ class NiveauUpdateDTO(SQLModel):
 
 class NiveauResponseDTO(NiveauBase):
     id: int
+    id_cycle: int
+    id_serie: Optional[int] = None
 
 
 class NiveauReadWithClasse(NiveauResponseDTO):

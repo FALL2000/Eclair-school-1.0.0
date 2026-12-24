@@ -1,0 +1,31 @@
+<section class="structure-tab">
+  <header class="section-heading"><div><h2>{{ 'adm.structure' | translate }}</h2><p>{{ 'adm.structureAide' | translate }}</p></div>
+    @if (can('section:ajouter')) { <button type="button" class="primary-button" (click)="openCreate('section')">+ {{ 'adm.aj.section' | translate }}</button> }
+  </header>
+  @if (loading()) { <output class="status">{{ 'adm.chargementStructure' | translate }}</output> }
+  @if (error(); as message) { <div class="error-box" role="alert">{{ message }} <button type="button" (click)="reload()">{{ 'c.reessayer' | translate }}</button></div> }
+  @if (operationError()) { <div class="error-box" role="alert">{{ operationError() }}</div> }
+  <div class="toolbar"><label class="search"><span>{{ 'c.rechercher' | translate }}</span><input type="search" [value]="query()" (input)="query.set($any($event.target).value)" [placeholder]="'c.rechercherListe' | translate" /></label>
+    <div class="tree-controls"><button type="button" (click)="expandAll()">{{ 'adm.toutDeplier' | translate }}</button><button type="button" (click)="collapseAll()">{{ 'adm.toutPlier' | translate }}</button></div>
+  </div>
+  <app-hierarchy-tree [rows]="rows()" (toggleNode)="toggle($event)" (add)="openCreate($any($event).kind,$any($event).parentId)" (edit)="openEdit($event)" (remove)="askDelete($event)" />
+
+  @if (editing(); as entity) {
+    <div class="dialog-backdrop" (click)="closeDialog()" (keydown)="$event.stopPropagation()" (keyup)="$event.stopPropagation()">
+      <dialog aria-modal="true" [attr.aria-label]="(entity.id ? 'adm.modifierStruct' : 'adm.ajouterStruct') | translate:{ type: (labels[entity.kind] | translate) }" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()" (keyup)="$event.stopPropagation()">
+        <header><h2>{{ (entity.id ? 'adm.modifierStruct' : 'adm.ajouterStruct') | translate:{ type: (labels[entity.kind] | translate) } }}</h2><button type="button" class="close" (click)="closeDialog()" [attr.aria-label]="'c.fermer' | translate">×</button></header>
+        <form (submit)="$event.preventDefault(); save()">
+          @if (!entity.id && entity.parentId === undefined && entity.kind !== 'section') {
+            <label>{{ parentLabel(entity.kind) | translate }}<select [value]="selectedParent()" (change)="selectedParent.set(+$any($event.target).value)"><option [value]="0">{{ 'c.choisir' | translate }}</option>@for (parent of parents(entity.kind); track parent['id']) { <option [value]="parent['id']">{{ parent['libelle'] }}</option> }</select></label>
+          } @else if (entity.id || entity.kind !== 'section') { <p class="parent-note">{{ 'adm.parentsFixes' | translate }}</p> }
+          <label>{{ 'c.code' | translate }}<input name="code" [value]="entity.code" (input)="updateDraft('code',$any($event.target).value)" maxlength="10" required /></label>
+          <label>{{ 'c.libelle' | translate }}<input name="libelle" [value]="entity.libelle" (input)="updateDraft('libelle',$any($event.target).value)" maxlength="60" required /></label>
+          @if (entity.kind === 'niveau') { <label>{{ 'adm.montantInscription' | translate }}<input type="number" min="0" step="1" [value]="entity.montantInscription ?? 0" (input)="updateDraft('montantInscription',+$any($event.target).value)" required /></label> }
+          @if (formError()) { <p class="form-error" role="alert">{{ formError() }}</p> }
+          <footer><button type="button" (click)="closeDialog()">{{ 'c.annuler' | translate }}</button><button type="submit" class="primary-button" [disabled]="saving()">{{ 'c.enregistrer' | translate }}</button></footer>
+        </form>
+      </dialog>
+    </div>
+  }
+  @if (deleting(); as row) { <div class="dialog-backdrop" (click)="deleting.set(null)" (keydown)="$event.stopPropagation()" (keyup)="$event.stopPropagation()"><dialog class="dialog confirm" role="alertdialog" aria-modal="true" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()" (keyup)="$event.stopPropagation()"><h2>{{ 'c.confirmation' | translate }}</h2><p>{{ 'adm.confirmerSuppressionStruct' | translate:{ x: row.label } }}</p><footer><button type="button" (click)="deleting.set(null)">{{ 'c.annuler' | translate }}</button><button type="button" class="danger-button" (click)="confirmDelete()">{{ 'c.supprimer' | translate }}</button></footer></dialog></div> }
+</section>

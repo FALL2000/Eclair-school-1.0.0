@@ -21,3 +21,4 @@ class ClasseUpdateDTO(SQLModel):
 
 class ClasseResponseDTO(ClasseBase):
     id: int
+    id_niveau: int

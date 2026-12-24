@@ -30,6 +30,15 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'administration',
+        canActivate: [permissionGuard],
+        data: { permission: 'section:consulter|cycle:consulter|niveau:consulter|classe:consulter|serie:consulter|groupe_matiere:consulter|matiere:consulter|groupe_matiere_evalue:consulter|matiere_evalue:consulter|bareme:consulter|appreciation:consulter|discipline_decision:consulter|annee:consulter|trimestre:consulter|configuration:consulter' },
+        children: [
+          { path: ':tab', loadComponent: () => import('./features/administration/pages/administration/administration-page.component').then((module) => module.AdministrationPageComponent) },
+          { path: '', pathMatch: 'full', redirectTo: 'structure' },
+        ],
+      },
+      {
         path: 'profil',
         data: { navigationLabel: 'nav.profil' },
         loadComponent: () =>
@@ -37,7 +46,7 @@ export const routes: Routes = [
             (module) => module.FeaturePlaceholderComponent,
           ),
       },
-      ...NAVIGATION_ITEMS.filter((item) => item.path !== 'dashboard').map((item) => ({
+      ...NAVIGATION_ITEMS.filter((item) => item.path !== 'dashboard' && item.path !== 'administration').map((item) => ({
         path: item.path,
         canActivate: [permissionGuard],
         data: { permission: item.permission, navigationLabel: item.label },

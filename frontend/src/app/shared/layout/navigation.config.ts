@@ -47,7 +47,7 @@ export const NAVIGATION_GROUPS: NavigationGroup[] = [
   {
     label: 'nav.g.administration',
     items: [
-      { path: 'administration', label: 'nav.parametrage', icon: 'pi-cog', permission: 'classe:consulter' },
+      { path: 'administration', label: 'nav.parametrage', icon: 'pi-cog', permission: 'section:consulter|cycle:consulter|niveau:consulter|classe:consulter|serie:consulter|groupe_matiere:consulter|matiere:consulter|groupe_matiere_evalue:consulter|matiere_evalue:consulter|bareme:consulter|appreciation:consulter|discipline_decision:consulter|annee:consulter|trimestre:consulter|configuration:consulter' },
       { path: 'utilisateurs', label: 'nav.utilisateurs', icon: 'pi-shield', permission: 'utilisateur:consulter' },
     ],
   },

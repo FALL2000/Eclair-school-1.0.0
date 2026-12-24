@@ -23,6 +23,7 @@ class CycleUpdateDTO(SQLModel):
 
 class CycleResponseDTO(CycleBase):
     id: int
+    id_section: int
 
 
 class CycleReadWithNiveauAndClasse(CycleResponseDTO):

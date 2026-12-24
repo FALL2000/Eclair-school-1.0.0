@@ -18,6 +18,8 @@ import { AuthEffects } from './state/auth/auth.effects';
 import { authReducer } from './state/auth/auth.reducer';
 import { AuthService } from './core/services/auth.service';
 import { authSessionRestored } from './state/auth/auth.actions';
+import { administrationReducer } from './features/administration/data-access/administration.reducer';
+import { AdministrationEffects } from './features/administration/data-access/administration.effects';
 
 class LocalTranslateLoader implements TranslateLoader {
   getTranslation(language: string): Observable<Record<string, string>> {
@@ -82,8 +84,8 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideClientHydration(withEventReplay()),
     provideHttpClient(withFetch(), withInterceptors([serverErrorInterceptor, authInterceptor])),
-    provideStore({ auth: authReducer }),
-    provideEffects(AuthEffects),
+    provideStore({ auth: authReducer, administration: administrationReducer }),
+    provideEffects(AuthEffects, AdministrationEffects),
     importProvidersFrom(TranslateModule.forRoot({
         defaultLanguage: 'fr',
         loader: {
