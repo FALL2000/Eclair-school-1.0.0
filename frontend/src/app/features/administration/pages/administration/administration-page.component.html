@@ -1,8 +1,8 @@
-<main class="administration-page">
-  <header class="page-heading"><div><h1>{{ 'adm.titre' | translate }}</h1><p>{{ 'adm.sousTitre' | translate }}</p></div></header>
+<main>
+  <header class="page-head"><div><h1>{{ 'adm.titre' | translate }}</h1><p>{{ 'adm.sousTitre' | translate }}</p></div></header>
   @if (tabs().length) {
-    <nav class="tabs" [attr.aria-label]="'adm.navigationOnglets' | translate">
-      @for (tab of tabs(); track tab.id) { <a class="tab" [class.active]="activeTab() === tab.id" [attr.aria-current]="activeTab() === tab.id ? 'page' : null" [routerLink]="['/administration',tab.id]">{{ tab.label | translate }}</a> }
+    <nav class="tabs" style="margin-bottom:16px" [attr.aria-label]="'adm.navigationOnglets' | translate">
+      @for (tab of tabs(); track tab.id) { <a class="tab" [class.on]="activeTab() === tab.id" [attr.aria-current]="activeTab() === tab.id ? 'page' : null" [routerLink]="['/administration',tab.id]">{{ tab.label | translate }}</a> }
     </nav>
     @if (activeTab() === 'structure') { <app-structure-tab /> }
     @else { <section class="placeholder" role="tabpanel"><h2>{{ activeLabel() | translate }}</h2><p>{{ 'adm.ongletEnPreparation' | translate }}</p></section> }

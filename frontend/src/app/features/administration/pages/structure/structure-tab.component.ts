@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { Store } from '@ngrx/store';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Actions, ofType } from '@ngrx/effects';
+import { SkeletonModule } from 'primeng/skeleton';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { selectUser } from '../../../../state/auth/auth.selectors';
 import { HierarchyTreeComponent, HierarchyTreeRow } from '../../../../shared/ui/hierarchy-tree/hierarchy-tree.component';
@@ -10,35 +11,62 @@ import { selectStructure } from '../../data-access/administration.selectors';
 import { AdministrationEntity, AdministrationResource, parentIdOf } from '../../data-access/administration.models';
 
 type StructureKind = 'section' | 'cycle' | 'niveau' | 'classe';
+
 const RESOURCE: Record<StructureKind, AdministrationResource> = { section: 'sections', cycle: 'cycles', niveau: 'niveaux', classe: 'classes' };
 const LABEL: Record<StructureKind, string> = { section: 'adm.section', cycle: 'adm.cycle', niveau: 'c.niveau', classe: 'c.classe' };
-const PERMISSION: Record<StructureKind, string> = { section: 'section', cycle: 'cycle', niveau: 'niveau', classe: 'classe' };
+// Cascade de parents : mêmes règles que la maquette (section > cycle > niveau > classe)
+const PARENT_CHAIN: Record<StructureKind, StructureKind[]> = {
+  section: [], cycle: ['section'], niveau: ['section', 'cycle'], classe: ['section', 'cycle', 'niveau'],
+};
+
+interface StructureDraft {
+  kind: StructureKind;
+  id?: number;
+  code: string;
+  libelle: string;
+  montantInscription: number;
+  serieId?: number;
+  sectionId?: number;
+  cycleId?: number;
+  niveauId?: number;
+  locked: boolean;
+}
+
+interface StructureData {
+  sections: AdministrationEntity[];
+  cycles: (AdministrationEntity & { id_section: number })[];
+  niveaux: (AdministrationEntity & { id_cycle: number; montant_inscription: number; id_serie: number | null })[];
+  classes: (AdministrationEntity & { id_niveau: number })[];
+  series: AdministrationEntity[];
+  loading: boolean;
+  errors: string[];
+}
 
 @Component({
   selector: 'app-structure-tab',
   standalone: true,
-  imports: [TranslateModule, HierarchyTreeComponent],
+  imports: [TranslateModule, HierarchyTreeComponent, SkeletonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './structure-tab.component.html',
-  styles: [`
-    .section-heading,.toolbar,.tree-controls,header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}.section-heading{margin-bottom:16px}.section-heading h2{margin:0;font-size:17px}.section-heading p{margin:4px 0 0;color:#64748b}.toolbar{margin-bottom:12px;flex-wrap:wrap}.search{display:flex;align-items:center;gap:8px;color:#475569}.search input,form input,form select{min-height:36px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#0f172a;font:inherit}.tree-controls button,.error-box button{border:0;background:transparent;color:#2563eb;cursor:pointer}.primary-button,.danger-button{min-height:36px;padding:0 13px;border:0;border-radius:6px;color:white;background:#2563eb;font:inherit;font-weight:600;cursor:pointer}.danger-button{background:#b91c1c}.status{padding:14px;color:#64748b}.error-box,.form-error{padding:10px;border-radius:6px;color:#991b1b;background:#fee2e2}.dialog-backdrop{position:fixed;z-index:110;inset:0;display:grid;place-items:center;padding:16px;background:rgb(15 23 42 / 48%)}.dialog{width:min(480px,100%);padding:18px;border:1px solid #e2e8f0;border-radius:12px;background:white;box-shadow:0 12px 32px rgb(15 23 42 / 20%)}.dialog header{margin-bottom:16px}.dialog h2{margin:0;font-size:17px}.close{border:0;background:transparent;font-size:22px;cursor:pointer}.dialog form{display:grid;gap:12px}.dialog form label{display:grid;gap:5px;color:#475569;font-weight:600}.dialog footer{justify-content:flex-end;margin-top:6px}.dialog footer button:not(.primary-button):not(.danger-button){min-height:36px;padding:0 12px;border:1px solid #cbd5e1;border-radius:6px;background:white;color:#334155;cursor:pointer}.parent-note{margin:0;color:#64748b;font-size:13px}:host-context([data-theme='dark']) .section-heading p,:host-context([data-theme='dark']) .search,:host-context([data-theme='dark']) .parent-note{color:#cbd5e1}:host-context([data-theme='dark']) .dialog{border-color:#334155;background:#111c2f;color:#f1f5f9}:host-context([data-theme='dark']) .dialog input,:host-context([data-theme='dark']) .dialog select{border-color:#475569;background:#1e293b;color:#f1f5f9}
-  `],
 })
 export class StructureTabComponent {
-  readonly labels = LABEL;
   private readonly store = inject(Store);
   private readonly translate = inject(TranslateService);
-  readonly data$ = this.store.select(selectStructure);
-  readonly user$ = this.store.select(selectUser);
-  readonly query = signal('');
+  private readonly actions$ = inject(Actions);
+  private readonly user = this.store.selectSignal(selectUser);
+
+  // Boutons d'en-tête : seuls les ajouts autorisés sont affichés (le 1er en primaire, les suivants en secondaire)
+  readonly createKinds = computed(() => (['section', 'cycle', 'niveau', 'classe'] as StructureKind[]).filter((kind) => this.can(`${kind}:ajouter`)));
   readonly collapsed = signal<ReadonlySet<string>>(new Set());
-  readonly draft = signal<{ kind: StructureKind; id?: number; parentId?: number; code: string; libelle: string; montantInscription?: number } | null>(null);
+  readonly draft = signal<StructureDraft | null>(null);
   readonly deleting = signal<HierarchyTreeRow | null>(null);
   readonly formError = signal('');
   readonly saving = signal(false);
-  private readonly actions$ = inject(Actions);
-  private readonly user = this.store.selectSignal(selectUser);
-  readonly structure = signal<{ sections: AdministrationEntity[]; cycles: (AdministrationEntity & { id_section: number })[]; niveaux: (AdministrationEntity & { id_cycle: number; montant_inscription: number; id_serie: number | null })[]; classes: (AdministrationEntity & { id_niveau: number })[]; loading: boolean; errors: string[] }>({ sections: [], cycles: [], niveaux: [], classes: [], loading: false, errors: [] });
+  readonly operationError = signal('');
+  private readonly activeRequestId = signal('');
+  private readonly deleteRequestId = signal('');
+
+  readonly structure = signal<StructureData>({ sections: [], cycles: [], niveaux: [], classes: [], series: [], loading: false, errors: [] });
   readonly loading = computed(() => this.structure().loading);
   readonly error = computed(() => this.structure().errors[0] ?? null);
   readonly editing = this.draft;
@@ -57,69 +85,85 @@ export class StructureTabComponent {
         this.operationError.set(result.error);
       }
     });
-    for (const resource of ['sections', 'cycles', 'niveaux', 'classes'] as const) this.store.dispatch(actions.loadAdministrationResource({ resource }));
+    for (const resource of ['sections', 'cycles', 'niveaux', 'classes', 'series'] as const) this.store.dispatch(actions.loadAdministrationResource({ resource }));
   }
 
   readonly rows = computed<HierarchyTreeRow[]>(() => {
-    const rows = this.buildRows();
-    const query = this.query().trim().toLocaleLowerCase();
-    return query ? rows.filter((row) => `${row.label} ${row.code}`.toLocaleLowerCase().includes(query)) : rows;
-  });
-
-  private buildRows(): HierarchyTreeRow[] {
     const rows: HierarchyTreeRow[] = [];
     for (const section of this.structure().sections) this.appendSectionRows(section, rows);
     return rows;
-  }
+  });
 
+  // Section > cycles : la section est un groupe, les cycles sont repliables
   private appendSectionRows(section: AdministrationEntity, rows: HierarchyTreeRow[]): void {
     const cycles = this.children('cycles', section.id);
     rows.push(this.createRow('section', section, 0, this.translate.instant('adm.nbCycles', { n: cycles.length }), cycles.length, 'cycle', section.id));
     if (!this.isExpanded('section', section.id)) return;
+    if (!cycles.length) { rows.push(this.emptyRow('section', section.id, 0, 'adm.aucunCycle')); return; }
     for (const cycle of cycles) this.appendCycleRows(cycle, rows);
   }
 
   private appendCycleRows(cycle: AdministrationEntity, rows: HierarchyTreeRow[]): void {
     const niveaux = this.children('niveaux', cycle.id);
-    rows.push(this.createRow('cycle', cycle, 1, this.translate.instant('adm.nbNiveaux', { n: niveaux.length }), niveaux.length, 'niveau', cycle.id));
+    rows.push(this.createRow('cycle', cycle, 0, this.translate.instant('adm.nbNiveaux', { n: niveaux.length }), niveaux.length, 'niveau', cycle.id));
     if (!this.isExpanded('cycle', cycle.id)) return;
+    if (!niveaux.length) { rows.push(this.emptyRow('cycle', cycle.id, 1, 'adm.aucunNiveau')); return; }
     for (const niveau of niveaux) this.appendNiveauRows(niveau, rows);
   }
 
-  private appendNiveauRows(niveau: AdministrationEntity, rows: HierarchyTreeRow[]): void {
+  private appendNiveauRows(niveau: AdministrationEntity & { montant_inscription?: number; id_serie: number | null }, rows: HierarchyTreeRow[]): void {
     const classes = this.children('classes', niveau.id);
-    const fee = Number(niveau['montant_inscription'] ?? 0).toLocaleString();
-    rows.push(this.createRow('niveau', niveau, 2, this.translate.instant('adm.inscriptionDe', { m: fee }), classes.length, 'classe', niveau.id));
+    const serie = niveau.id_serie ? this.structure().series.find((item) => item.id === niveau.id_serie) : undefined;
+    // « Inscription : {m} » seulement si le backend renvoie le montant, puis la série (si définie) et le nombre de classes
+    const parts: string[] = [];
+    if (typeof niveau.montant_inscription === 'number') parts.push(this.translate.instant('adm.inscriptionDe', { m: this.fcfa(niveau.montant_inscription) }));
+    if (serie) parts.push(serie.libelle);
+    parts.push(this.translate.instant('adm.nbClasses', { n: classes.length }));
+    rows.push(this.createRow('niveau', niveau, 1, parts.join(' · '), classes.length, 'classe', niveau.id));
     if (!this.isExpanded('niveau', niveau.id)) return;
-    for (const classe of classes) rows.push(this.createRow('classe', classe, 3, '', 0));
+    if (!classes.length) { rows.push(this.emptyRow('niveau', niveau.id, 2, 'adm.aucuneClasse')); return; }
+    for (const classe of classes) rows.push(this.createRow('classe', classe, 2, '', 0));
   }
 
-  private children(resource: 'cycles' | 'niveaux' | 'classes', parentId: number): AdministrationEntity[] {
-    return this.structure()[resource].filter((item) => parentIdOf(item, resource) === parentId);
+  private children<K extends 'cycles' | 'niveaux' | 'classes'>(resource: K, parentId: number): StructureData[K] {
+    const list = this.structure()[resource] as AdministrationEntity[];
+    return list.filter((item) => parentIdOf(item, resource) === parentId) as StructureData[K];
   }
 
   private createRow(kind: StructureKind, item: AdministrationEntity, depth: number, details: string, childCount: number, addKind?: StructureKind, addParentId?: number): HierarchyTreeRow {
-    const permission = PERMISSION[kind];
     const row: HierarchyTreeRow = {
       key: `${kind}:${item.id}`, kind, kindLabel: LABEL[kind], label: item.libelle, code: item.code,
-      depth, details, childCount, canEdit: this.can(`${permission}:modifier`),
-      canDelete: this.can(`${permission}:supprimer`), expanded: this.isExpanded(kind, item.id),
+      depth, details, childCount, message: '', canEdit: this.can(`${kind}:modifier`),
+      canDelete: this.can(`${kind}:supprimer`), expanded: this.isExpanded(kind, item.id),
     };
-    if (addKind && this.can(`${PERMISSION[addKind]}:ajouter`)) {
+    if (addKind && this.can(`${addKind}:ajouter`)) {
       row.addKind = addKind;
-      row.addKindLabel = LABEL[addKind];
+      row.addKindLabel = `adm.aj.${addKind}`;
       row.addParentId = addParentId;
     }
     return row;
   }
 
+  private emptyRow(kind: StructureKind, id: number, depth: number, message: string): HierarchyTreeRow {
+    return { key: `vide:${kind}:${id}`, kind: 'vide', kindLabel: '', label: '', code: '', depth, details: '', childCount: 0, message, canEdit: false, canDelete: false, expanded: true };
+  }
+
   private isExpanded(kind: StructureKind, id: number): boolean { return !this.collapsed().has(`${kind}:${id}`); }
+
+  private fcfa(value: number): string {
+    return Number(value).toLocaleString(this.translate.currentLang === 'en' ? 'en-US' : 'fr-FR') + ' FCFA';
+  }
 
   can(permission: string): boolean {
     const user = this.user();
     return !!user && (user.is_super_admin || user.permissions.includes('*') || user.permissions.includes(permission));
   }
-  reload(): void { for (const resource of ['sections', 'cycles', 'niveaux', 'classes'] as const) this.store.dispatch(actions.loadAdministrationResource({ resource, force: true })); }
+
+  reload(): void {
+    this.operationError.set('');
+    for (const resource of ['sections', 'cycles', 'niveaux', 'classes', 'series'] as const) this.store.dispatch(actions.loadAdministrationResource({ resource, force: true }));
+  }
+
   toggle(key: string): void {
     const next = new Set(this.collapsed());
     if (next.has(key)) {
@@ -129,58 +173,150 @@ export class StructureTabComponent {
     }
     this.collapsed.set(next);
   }
+
   expandAll(): void { this.collapsed.set(new Set()); }
-  collapseAll(): void { this.collapsed.set(new Set(this.rows().filter((row) => row.childCount).map((row) => row.key))); }
-  openCreate(kind: string, parentId?: number): void { this.draft.set({ kind: kind as StructureKind, parentId, code: '', libelle: '', montantInscription: 0 }); this.selectedParent.set(parentId ?? 0); this.formError.set(''); }
-  openEdit(row: HierarchyTreeRow): void {
-    const resource = RESOURCE[row.kind as StructureKind] as 'sections' | 'cycles' | 'niveaux' | 'classes';
-    const item = this.structure()[resource].find((entry) => Number(entry['id']) === Number(row.key.split(':')[1]));
-    if (!item) return;
-    this.draft.set({ kind: row.kind as StructureKind, id: Number(item['id']), parentId: parentIdOf(item, resource) ?? undefined, code: String(item['code']), libelle: String(item['libelle']), montantInscription: Number(item['montant_inscription'] ?? 0) });
+  collapseAll(): void { this.collapsed.set(new Set(this.structure().sections.map((section) => `section:${section.id}`))); }
+  expandToNiveaux(): void { this.collapsed.set(new Set(this.structure().niveaux.map((niveau) => `niveau:${niveau.id}`))); }
+
+  // Ouverture : en-tête (cascade à choisir), « + » d'une ligne (parents pré-remplis et verrouillés) ou modification
+  openCreate(kind: StructureKind, parentId?: number): void {
+    const ancestors = parentId === undefined ? {} : this.ancestorsOf(kind, parentId);
+    this.formError.set('');
+    this.draft.set({ kind, ...ancestors, code: '', libelle: '', montantInscription: 0, locked: parentId !== undefined });
   }
-  readonly selectedParent = signal(0);
-  readonly operationError = signal('');
-  private readonly activeRequestId = signal('');
-  private readonly deleteRequestId = signal('');
-  parents(kind: string): AdministrationEntity[] {
+
+  openEdit(row: HierarchyTreeRow): void {
+    const kind = row.kind as StructureKind;
+    const resource = RESOURCE[kind];
+    const id = Number(row.key.split(':')[1]);
+    const item = this.structure()[resource].find((entry) => Number(entry['id']) === id);
+    if (!item) return;
+    const parentId = parentIdOf(item, resource) ?? undefined;
+    this.formError.set('');
+    this.draft.set({
+      kind, id,
+      ...(parentId === undefined ? {} : this.ancestorsOf(kind, parentId)),
+      code: String(item.code), libelle: String(item.libelle),
+      montantInscription: Number(item['montant_inscription'] ?? 0),
+      serieId: item['id_serie'] == null ? undefined : Number(item['id_serie']),
+      locked: true,
+    });
+  }
+
+  // Retrouve les ancêtres (section / cycle / niveau) depuis le parent direct fourni
+  private ancestorsOf(kind: StructureKind, parentId: number): Partial<StructureDraft> {
+    const data = this.structure();
+    if (kind === 'cycle') return { sectionId: parentId };
+    if (kind === 'niveau') return { cycleId: parentId, sectionId: data.cycles.find((cycle) => cycle.id === parentId)?.id_section };
+    if (kind === 'classe') {
+      const niveau = data.niveaux.find((item) => item.id === parentId);
+      return { niveauId: parentId, cycleId: niveau?.id_cycle, sectionId: data.cycles.find((cycle) => cycle.id === niveau?.id_cycle)?.id_section };
+    }
+    return {};
+  }
+
+  parentChain(kind: StructureKind): StructureKind[] { return PARENT_CHAIN[kind]; }
+  parentLabelKey(kind: StructureKind): string { return LABEL[kind]; }
+
+  parentOptions(kind: StructureKind): AdministrationEntity[] {
     const data = this.structure();
     switch (kind) {
-      case 'cycle': return data.sections;
-      case 'niveau': return data.cycles;
-      case 'classe': return data.niveaux;
+      case 'section': return data.sections;
+      case 'cycle': return data.cycles.filter((cycle) => cycle.id_section === this.draft()?.sectionId);
+      case 'niveau': return data.niveaux.filter((niveau) => niveau.id_cycle === this.draft()?.cycleId);
       default: return [];
     }
   }
-  parentLabel(kind: string): string {
+
+  parentValue(kind: StructureKind): number | undefined {
+    const draft = this.draft();
+    if (!draft) return undefined;
     switch (kind) {
-      case 'cycle': return 'adm.section';
-      case 'niveau': return 'adm.cycle';
-      default: return 'c.niveau';
+      case 'section': return draft.sectionId;
+      case 'cycle': return draft.cycleId;
+      case 'niveau': return draft.niveauId;
+      default: return undefined;
     }
   }
-  updateDraft(field: 'code' | 'libelle' | 'montantInscription', value: string | number): void { this.draft.update((draft) => draft ? { ...draft, [field]: value } : draft); }
+
+  cascade(kind: StructureKind, value: string): void {
+    const id = value ? Number(value) : undefined;
+    this.draft.update((draft) => {
+      if (!draft) return draft;
+      if (kind === 'section') return { ...draft, sectionId: id, cycleId: undefined, niveauId: undefined };
+      if (kind === 'cycle') return { ...draft, cycleId: id, niveauId: undefined };
+      return { ...draft, niveauId: id };
+    });
+  }
+
+  titleParams(draft: StructureDraft): Record<string, string> {
+    return draft.id ? { l: draft.libelle } : { type: this.translate.instant(LABEL[draft.kind]).toLowerCase() };
+  }
+
+  updateDraft(field: 'code' | 'libelle' | 'montantInscription' | 'serieId', value: string | number | undefined): void {
+    this.draft.update((draft) => draft ? { ...draft, [field]: value } : draft);
+  }
+
   save(): void {
     const draft = this.draft();
     if (!draft) return;
-    if (!draft.code.trim() || !draft.libelle.trim()) { this.formError.set(this.translate.instant('adm.errChamps')); return; }
+    const chain = PARENT_CHAIN[draft.kind];
+    const lastParent = chain.at(-1);
+    const missing = chain.find((kind) => !this.parentValue(kind));
+    if (missing) { this.formError.set(this.translate.instant('adm.errParent', { p: this.translate.instant(LABEL[missing]).toLowerCase() })); return; }
+    const code = draft.code.trim().toUpperCase();
+    if (!code || !draft.libelle.trim()) { this.formError.set(this.translate.instant('adm.errChamps')); return; }
     if (draft.kind === 'niveau' && Number(draft.montantInscription) < 0) { this.formError.set(this.translate.instant('adm.errMontant')); return; }
-    const parentId = draft.parentId ?? this.selectedParent();
-    if (draft.kind !== 'section' && !parentId) { this.formError.set(this.translate.instant('adm.errParent', { p: this.translate.instant(this.parentLabel(draft.kind)) })); return; }
-    const entity: Record<string, unknown> = { code: draft.code.trim(), libelle: draft.libelle.trim() };
+    const resource = RESOURCE[draft.kind];
+    const duplicate = this.structure()[resource].some((item) => item.id !== draft.id && String(item.code).toLowerCase() === code.toLowerCase());
+    if (duplicate) { this.formError.set(this.translate.instant('adm.errCode', { c: code })); return; }
+    const entity: Record<string, unknown> = { code, libelle: draft.libelle.trim() };
     if (draft.kind === 'niveau') entity['montant_inscription'] = Number(draft.montantInscription ?? 0);
     const requestId = crypto.randomUUID();
     this.activeRequestId.set(requestId);
+    this.formError.set('');
     this.saving.set(true);
-    this.store.dispatch(actions.saveAdministrationEntity({ resource: RESOURCE[draft.kind], id: draft.id, entity, parentId: draft.kind === 'section' ? undefined : parentId, requestId }));
+    this.store.dispatch(actions.saveAdministrationEntity({
+      resource,
+      id: draft.id,
+      entity,
+      parentId: lastParent === undefined ? undefined : this.parentValue(lastParent),
+      serieId: draft.kind === 'niveau' ? draft.serieId : undefined,
+      requestId,
+    }));
   }
-  askDelete(row: HierarchyTreeRow): void { this.deleting.set(row); }
+
+  askDelete(row: HierarchyTreeRow): void {
+    this.operationError.set('');
+    this.deleting.set(row);
+  }
+
+  readonly deleteDetail = computed(() => {
+    const row = this.deleting();
+    if (!row) return '';
+    const kind = row.kind as StructureKind;
+    const id = Number(row.key.split(':')[1]);
+    const data = this.structure();
+    let cycleIds: number[] = [];
+    if (kind === 'section') cycleIds = data.cycles.filter((cycle) => cycle.id_section === id).map((cycle) => cycle.id);
+    else if (kind === 'cycle') cycleIds = [id];
+    const niveauIds = kind === 'niveau' ? [id] : data.niveaux.filter((niveau) => cycleIds.includes(niveau.id_cycle)).map((niveau) => niveau.id);
+    const classeCount = data.classes.filter((classe) => niveauIds.includes(classe.id_niveau)).length;
+    const parts = [
+      cycleIds.length ? this.translate.instant('adm.nbCycles', { n: cycleIds.length }) : '',
+      kind !== 'classe' && niveauIds.length ? this.translate.instant('adm.nbNiveaux', { n: niveauIds.length }) : '',
+      kind !== 'classe' && classeCount ? this.translate.instant('adm.nbClasses', { n: classeCount }) : '',
+    ].filter(Boolean);
+    return parts.length ? this.translate.instant('adm.supprCascade', { e: parts.join(', ') }) : '';
+  });
+
   confirmDelete(): void {
     const row = this.deleting();
     if (!row) return;
     const requestId = crypto.randomUUID();
     this.deleteRequestId.set(requestId);
-    this.operationError.set('');
     this.store.dispatch(actions.deleteAdministrationEntity({ resource: RESOURCE[row.kind as StructureKind], id: Number(row.key.split(':')[1]), requestId }));
   }
+
   closeDialog(): void { this.draft.set(null); }
 }

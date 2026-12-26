@@ -27,7 +27,9 @@ const TABS: AdministrationTab[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './administration-page.component.html',
   styles: [`
-    .administration-page{max-width:1440px;margin:0 auto}.page-heading{margin:0 0 18px}.page-heading h1{margin:0;font-size:24px}.page-heading p{margin:5px 0 0;color:#64748b}.tabs{display:flex;gap:4px;overflow-x:auto;margin:0 0 18px;padding:4px;border-bottom:1px solid #e2e8f0;scrollbar-width:thin}.tab{flex:none;padding:10px 12px;border-bottom:2px solid transparent;color:#475569;text-decoration:none;white-space:nowrap}.tab:hover{background:#f1f5f9}.tab.active{border-color:#2563eb;color:#1d4ed8;font-weight:650}.placeholder{padding:26px;border:1px solid #e2e8f0;border-radius:10px;background:#fff}.placeholder h2{margin:0 0 8px;font-size:18px}.placeholder p,.page-heading p{color:#64748b}:host-context([data-theme='dark']) .tabs{border-color:#334155}:host-context([data-theme='dark']) .tab{color:#cbd5e1}:host-context([data-theme='dark']) .tab.active{color:#93c5fd}:host-context([data-theme='dark']) .placeholder{border-color:#334155;background:#111c2f}
+    .placeholder{padding:26px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface)}
+    .placeholder h2{margin:0 0 8px;font-size:17px}
+    .placeholder p{color:var(--text-muted)}
   `],
 })
 export class AdministrationPageComponent implements OnInit {

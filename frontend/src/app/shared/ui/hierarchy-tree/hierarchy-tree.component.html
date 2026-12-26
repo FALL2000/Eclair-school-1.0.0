@@ -1,0 +1,55 @@
+<table class="dt">
+  <thead>
+    <tr><th>{{ 'c.libelle' | translate }}</th><th>{{ 'c.code' | translate }}</th><th>{{ 'adm.details' | translate }}</th><th></th></tr>
+  </thead>
+  <tbody>
+    @for (row of rows(); track row.key) {
+      @if (row.kind === 'vide') {
+        <tr>
+          <td colspan="4"><div class="small muted" [style.padding-left.px]="row.depth * 22 + 4"><i class="pi pi-info-circle"></i> {{ row.message | translate }}</div></td>
+        </tr>
+      } @else if (row.kind === 'section') {
+        <tr class="group">
+          <td><div class="row">
+            @if (row.childCount > 0) {
+              <button type="button" class="btn text icon sm tree-toggle" (click)="toggleNode.emit(row.key)" [title]="(row.expanded ? 'adm.plier' : 'adm.deplier') | translate" [attr.aria-expanded]="row.expanded"><i class="pi" [class.pi-chevron-down]="row.expanded" [class.pi-chevron-right]="!row.expanded"></i></button>
+            } @else {
+              <span class="tree-toggle-vide"></span>
+            }
+            <i class="pi pi-sitemap"></i> {{ row.label }}
+          </div></td>
+          <td class="mono">{{ row.code }}</td>
+          <td style="text-transform:none;letter-spacing:0;font-weight:500">{{ row.details }}</td>
+          <td class="right" style="white-space:nowrap;text-transform:none;letter-spacing:0">
+            @if (row.addKind && row.addParentId !== undefined && row.addKindLabel) {
+              <button type="button" class="btn text sm" (click)="add.emit({ kind: row.addKind, parentId: row.addParentId })"><i class="pi pi-plus"></i>{{ row.addKindLabel | translate }}</button>
+            }
+            @if (row.canEdit) { <button type="button" class="btn text icon sm" (click)="edit.emit(row)" [title]="'c.modifier' | translate"><i class="pi pi-pencil"></i></button> }
+            @if (row.canDelete) { <button type="button" class="btn text icon sm" (click)="remove.emit(row)" [title]="'c.supprimer' | translate"><i class="pi pi-trash" style="color:var(--danger)"></i></button> }
+          </td>
+        </tr>
+      } @else {
+        <tr [class]="'struct-' + row.kind">
+          <td><div class="row" [style.padding-left.px]="row.depth * 22">
+            @if (row.kind !== 'classe' && row.childCount > 0) {
+              <button type="button" class="btn text icon sm tree-toggle" (click)="toggleNode.emit(row.key)" [title]="(row.expanded ? 'adm.plier' : 'adm.deplier') | translate" [attr.aria-expanded]="row.expanded"><i class="pi" [class.pi-chevron-down]="row.expanded" [class.pi-chevron-right]="!row.expanded"></i></button>
+            } @else {
+              <span class="tree-toggle-vide"></span>
+            }
+            <span class="tag" [class.secondary]="row.kind === 'classe'" [class.info]="row.kind !== 'classe'" style="min-width:58px;justify-content:center">{{ row.kindLabel | translate }}</span>
+            <b>{{ row.label }}</b>
+          </div></td>
+          <td class="mono small">{{ row.code }}</td>
+          <td class="small">{{ row.details }}</td>
+          <td class="right" style="white-space:nowrap">
+            @if (row.addKind && row.addParentId !== undefined && row.addKindLabel) {
+              <button type="button" class="btn text sm" (click)="add.emit({ kind: row.addKind, parentId: row.addParentId })"><i class="pi pi-plus"></i>{{ row.addKindLabel | translate }}</button>
+            }
+            @if (row.canEdit) { <button type="button" class="btn text icon sm" (click)="edit.emit(row)" [title]="'c.modifier' | translate"><i class="pi pi-pencil"></i></button> }
+            @if (row.canDelete) { <button type="button" class="btn text icon sm" (click)="remove.emit(row)" [title]="'c.supprimer' | translate"><i class="pi pi-trash" style="color:var(--danger)"></i></button> }
+          </td>
+        </tr>
+      }
+    }
+  </tbody>
+</table>

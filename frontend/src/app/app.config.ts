@@ -7,7 +7,7 @@ import { provideStore, Store } from '@ngrx/store';
 import { providePrimeNG } from 'primeng/config';
 import Aura from '@primeng/themes/aura';
 import { definePreset } from '@primeng/themes';
-import { TranslateModule, TranslateLoader, TranslateService } from '@ngx-translate/core';
+import { TranslateModule, TranslateLoader, TranslateService, TranslateParser, TranslateDefaultParser } from '@ngx-translate/core';
 import { firstValueFrom, from, Observable } from 'rxjs';
 
 import { routes } from './app.routes';
@@ -91,7 +91,17 @@ export const appConfig: ApplicationConfig = {
         loader: {
           provide: TranslateLoader,
           useClass: LocalTranslateLoader,
-        }
+        },
+        // Les traductions utilisent la syntaxe « {param} » (comme la maquette), alors que
+        // ngx-translate interpole par défaut avec « {{ param }} » : on aligne le parseur.
+        parser: {
+          provide: TranslateParser,
+          useFactory: () => {
+            const parser = new TranslateDefaultParser();
+            parser.templateMatcher = /\{\s?([^{}\s]*)\s?\}/g;
+            return parser;
+          },
+        },
       })),
     providePrimeNG({
       theme: {

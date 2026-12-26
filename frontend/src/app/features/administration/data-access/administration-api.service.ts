@@ -31,6 +31,9 @@ export class AdministrationApiService {
       }
       params = params.set(parentName, mutation.parentId);
     }
+    if (!mutation.id && mutation.resource === 'niveaux' && mutation.serieId !== undefined) {
+      params = params.set('serie_id', mutation.serieId);
+    }
     return this.http.request<AdministrationEntity>(mutation.id ? 'PATCH' : 'POST', url, {
       body: mutation.entity,
       params,

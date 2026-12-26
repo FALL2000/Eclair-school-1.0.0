@@ -24,7 +24,7 @@
             <section class="navigation-group">
               <h2>{{ group.label | translate }}</h2>
               @for (item of items; track item.path) {
-                <a class="navigation-link" [routerLink]="'/' + item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeSidebar()">
+                <a class="navigation-link" [routerLink]="'/' + item.path" routerLinkActive="active" (click)="closeSidebar()">
                   <i class="pi" [class]="'pi ' + item.icon" aria-hidden="true"></i>
                   <span>{{ item.label | translate }}</span>
                 </a>
@@ -58,7 +58,7 @@
       <div class="topbar-spacer"></div>
 
       @if (schoolYear$ | async; as schoolYear) {
-        <span class="school-year-badge"><i class="pi pi-calendar" aria-hidden="true"></i>{{ schoolYear.libelle }}</span>
+        <span class="tag info rounded"><i class="pi pi-calendar" aria-hidden="true"></i>{{ schoolYear.libelle }}</span>
       }
       <div class="language-switch" [attr.aria-label]="'c.langue' | translate">
         <button type="button" [class.active]="(language$ | async) === 'fr'" (click)="setLanguage('fr')">FR</button>

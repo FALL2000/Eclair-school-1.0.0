@@ -38,6 +38,7 @@ export interface EntityMutation {
   id?: number;
   entity?: Partial<AdministrationEntity> & Record<string, unknown>;
   parentId?: number;
+  serieId?: number;
   requestId: string;
 }
 
