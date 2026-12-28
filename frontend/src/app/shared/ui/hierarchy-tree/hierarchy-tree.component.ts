@@ -18,6 +18,8 @@ export interface HierarchyTreeRow {
   addParentId?: number;
   canEdit: boolean;
   canDelete: boolean;
+  // Renseigné quand la suppression est désactivée (ex. année scolaire en cours) : sert de tooltip.
+  deleteReason?: string;
   expanded: boolean;
 }
 

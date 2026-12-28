@@ -1,6 +1,7 @@
 {
   "app.titre": "School management",
   "errors.server": "An error occurred. Please contact support.",
+  "errors.cannotDelete": "Cannot delete during a current school year.",
   "c.accesRefuse": "Access denied",
   "c.accesRefuseTexte": "Your role does not have the permission required for this screen.",
   "c.actif": "Active",

@@ -25,7 +25,7 @@
               <button type="button" class="btn text sm" (click)="add.emit({ kind: row.addKind, parentId: row.addParentId })"><i class="pi pi-plus"></i>{{ row.addKindLabel | translate }}</button>
             }
             @if (row.canEdit) { <button type="button" class="btn text icon sm" (click)="edit.emit(row)" [title]="'c.modifier' | translate"><i class="pi pi-pencil"></i></button> }
-            @if (row.canDelete) { <button type="button" class="btn text icon sm" (click)="remove.emit(row)" [title]="'c.supprimer' | translate"><i class="pi pi-trash" style="color:var(--danger)"></i></button> }
+            @if (row.canDelete) { <button type="button" class="btn text icon sm" [disabled]="!!row.deleteReason" (click)="remove.emit(row)" [title]="row.deleteReason || ('c.supprimer' | translate)"><i class="pi pi-trash" style="color:var(--danger)"></i></button> }
           </td>
         </tr>
       } @else {
@@ -46,7 +46,7 @@
               <button type="button" class="btn text sm" (click)="add.emit({ kind: row.addKind, parentId: row.addParentId })"><i class="pi pi-plus"></i>{{ row.addKindLabel | translate }}</button>
             }
             @if (row.canEdit) { <button type="button" class="btn text icon sm" (click)="edit.emit(row)" [title]="'c.modifier' | translate"><i class="pi pi-pencil"></i></button> }
-            @if (row.canDelete) { <button type="button" class="btn text icon sm" (click)="remove.emit(row)" [title]="'c.supprimer' | translate"><i class="pi pi-trash" style="color:var(--danger)"></i></button> }
+            @if (row.canDelete) { <button type="button" class="btn text icon sm" [disabled]="!!row.deleteReason" (click)="remove.emit(row)" [title]="row.deleteReason || ('c.supprimer' | translate)"><i class="pi pi-trash" style="color:var(--danger)"></i></button> }
           </td>
         </tr>
       }

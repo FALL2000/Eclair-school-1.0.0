@@ -1,0 +1,11 @@
+<div class="toasts">
+  @for (toast of toasts(); track toast.id) {
+    <output class="toast {{ toast.severity }}">
+      <i class="pi {{ icons[toast.severity] }}"></i>
+      <div>
+        <b>{{ toast.title }}</b>
+        <span class="small muted">{{ toast.message }}</span>
+      </div>
+    </output>
+  }
+</div>

@@ -203,6 +203,18 @@ def upgrade() -> None:
     op.add_column('permission', sa.Column(
         'libelle', sqlmodel.sql.sqltypes.AutoString(length=150), nullable=False))
     op.create_unique_constraint(None, 'permission', ['code'])
+    # Sur une base neuve en InnoDB, la colonne id_role est protegee par plusieurs
+    # contraintes FK (permission_ibfk_...), ajoutees par les migrations successives.
+    # Il faut toutes les supprimer avant de retirer la colonne, sinon MySQL/InnoDB
+    # refuse le DROP COLUMN (erreur 1828).
+    bind = op.get_bind()
+    fk_names = bind.execute(sa.text(
+        "SELECT constraint_name FROM information_schema.key_column_usage "
+        "WHERE table_schema = DATABASE() AND table_name = 'permission' "
+        "AND column_name = 'id_role' AND referenced_table_name IS NOT NULL"
+    )).scalars().all()
+    for fk_name in fk_names:
+        op.drop_constraint(fk_name, 'permission', type_='foreignkey')
     op.drop_column('permission', 'permission_value')
     op.drop_column('permission', 'id_role')
     op.drop_column('permission', 'element_name')

@@ -17,11 +17,11 @@
   </div>
   @if (error(); as message) {
     <div class="card-body" style="padding-top:0">
-      <div class="message danger"><i class="pi pi-times-circle"></i><div class="small">{{ message }}</div><button type="button" class="btn secondary sm" (click)="reload()">{{ 'c.reessayer' | translate }}</button></div>
+      <div class="message danger"><i class="pi pi-times-circle"></i><div class="small">{{ message | translate }}</div><button type="button" class="btn secondary sm" (click)="reload()">{{ 'c.reessayer' | translate }}</button></div>
     </div>
   }
   @if (operationError()) {
-    <div class="card-body" style="padding-top:0"><div class="message danger"><i class="pi pi-times-circle"></i><div class="small">{{ operationError() }}</div></div></div>
+    <div class="card-body" style="padding-top:0"><div class="message danger"><i class="pi pi-times-circle"></i><div class="small">{{ operationError() | translate }}</div></div></div>
   }
   @if (loading()) {
     <div class="card-body"><p-skeleton height="240px" shape="rectangle" styleClass="w-full block"></p-skeleton></div>

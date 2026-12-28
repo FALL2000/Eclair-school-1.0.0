@@ -1,6 +1,7 @@
 {
   "app.titre": "Gestion scolaire",
   "errors.server": "Une erreur s'est produite. Veuillez contacter le support.",
+  "errors.cannotDelete": "Suppression impossible pendant une année scolaire en cours.",
   "c.accesRefuse": "Accès refusé",
   "c.accesRefuseTexte": "Votre rôle ne dispose pas de la permission nécessaire pour cet écran.",
   "c.actif": "Actif",

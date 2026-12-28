@@ -4,7 +4,10 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Actions, ofType } from '@ngrx/effects';
 import { SkeletonModule } from 'primeng/skeleton';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, of } from 'rxjs';
 import { selectUser } from '../../../../state/auth/auth.selectors';
+import { AuthService, SchoolYearInformation } from '../../../../core/services/auth.service';
+import { ToastService } from '../../../../core/services/toast.service';
 import { HierarchyTreeComponent, HierarchyTreeRow } from '../../../../shared/ui/hierarchy-tree/hierarchy-tree.component';
 import * as actions from '../../data-access/administration.actions';
 import { selectStructure } from '../../data-access/administration.selectors';
@@ -14,6 +17,8 @@ type StructureKind = 'section' | 'cycle' | 'niveau' | 'classe';
 
 const RESOURCE: Record<StructureKind, AdministrationResource> = { section: 'sections', cycle: 'cycles', niveau: 'niveaux', classe: 'classes' };
 const LABEL: Record<StructureKind, string> = { section: 'adm.section', cycle: 'adm.cycle', niveau: 'c.niveau', classe: 'c.classe' };
+// Libellé traduit par ressource (pour les toasts de succès)
+const RESOURCE_LABEL: Partial<Record<AdministrationResource, string>> = { sections: LABEL.section, cycles: LABEL.cycle, niveaux: LABEL.niveau, classes: LABEL.classe };
 // Cascade de parents : mêmes règles que la maquette (section > cycle > niveau > classe)
 const PARENT_CHAIN: Record<StructureKind, StructureKind[]> = {
   section: [], cycle: ['section'], niveau: ['section', 'cycle'], classe: ['section', 'cycle', 'niveau'],
@@ -53,7 +58,11 @@ export class StructureTabComponent {
   private readonly store = inject(Store);
   private readonly translate = inject(TranslateService);
   private readonly actions$ = inject(Actions);
+  private readonly toast = inject(ToastService);
+  private readonly authService = inject(AuthService);
   private readonly user = this.store.selectSignal(selectUser);
+  // Année scolaire en cours (non clôturée) : la suppression y est interdite (comme la maquette).
+  private readonly schoolYear = signal<SchoolYearInformation | null>(null);
 
   // Boutons d'en-tête : seuls les ajouts autorisés sont affichés (le 1er en primaire, les suivants en secondaire)
   readonly createKinds = computed(() => (['section', 'cycle', 'niveau', 'classe'] as StructureKind[]).filter((kind) => this.can(`${kind}:ajouter`)));
@@ -76,8 +85,19 @@ export class StructureTabComponent {
     this.actions$.pipe(ofType(actions.saveAdministrationEntitySuccess, actions.saveAdministrationEntityFailure), takeUntilDestroyed()).subscribe((result) => {
       if (result.requestId !== this.activeRequestId()) return;
       this.saving.set(false);
-      if ('error' in result) this.formError.set(result.error);
-      else this.draft.set(null);
+      if ('error' in result) {
+        this.formError.set(result.error);
+      } else {
+        this.notifySaved(result.resource, result.entity);
+        this.draft.set(null);
+      }
+    });
+    this.actions$.pipe(ofType(actions.deleteAdministrationEntitySuccess), takeUntilDestroyed()).subscribe((result) => {
+      if (result.requestId !== this.deleteRequestId()) return;
+      const row = this.deleting();
+      this.deleting.set(null);
+      this.operationError.set('');
+      this.toast.success(this.translate.instant('adm.structSupprime'), row?.label ?? '');
     });
     this.actions$.pipe(ofType(actions.deleteAdministrationEntityFailure), takeUntilDestroyed()).subscribe((result) => {
       if (result.requestId === this.deleteRequestId()) {
@@ -86,6 +106,7 @@ export class StructureTabComponent {
       }
     });
     for (const resource of ['sections', 'cycles', 'niveaux', 'classes', 'series'] as const) this.store.dispatch(actions.loadAdministrationResource({ resource }));
+    this.authService.schoolYear().pipe(catchError(() => of(null)), takeUntilDestroyed()).subscribe((year) => this.schoolYear.set(year));
   }
 
   readonly rows = computed<HierarchyTreeRow[]>(() => {
@@ -141,6 +162,9 @@ export class StructureTabComponent {
       row.addKindLabel = `adm.aj.${addKind}`;
       row.addParentId = addParentId;
     }
+    // Suppression bloquée pendant une année scolaire en cours : bouton désactivé + tooltip explicatif
+    const year = this.schoolYear();
+    if (row.canDelete && year) row.deleteReason = this.translate.instant('adm.supprAnneeEnCours', { a: year.libelle });
     return row;
   }
 
@@ -270,7 +294,7 @@ export class StructureTabComponent {
     const resource = RESOURCE[draft.kind];
     const duplicate = this.structure()[resource].some((item) => item.id !== draft.id && String(item.code).toLowerCase() === code.toLowerCase());
     if (duplicate) { this.formError.set(this.translate.instant('adm.errCode', { c: code })); return; }
-    const entity: Record<string, unknown> = { code, libelle: draft.libelle.trim() };
+    const entity: Record<string, unknown> = { code, libelle: draft.libelle.trim().toUpperCase() };
     if (draft.kind === 'niveau') entity['montant_inscription'] = Number(draft.montantInscription ?? 0);
     const requestId = crypto.randomUUID();
     this.activeRequestId.set(requestId);
@@ -284,6 +308,15 @@ export class StructureTabComponent {
       serieId: draft.kind === 'niveau' ? draft.serieId : undefined,
       requestId,
     }));
+  }
+
+  // Toast de succès (ajout / modification) : même message que la maquette « <libellé> · <code> »
+  private notifySaved(resource: AdministrationResource, entity: Record<string, unknown>): void {
+    const draft = this.draft();
+    if (!draft) return;
+    const type = this.translate.instant(RESOURCE_LABEL[resource] ?? 'adm.structure');
+    const title = this.translate.instant(draft.id ? 'adm.structModifie' : 'adm.structAjoute', { type });
+    this.toast.success(title, `${String(entity['libelle'] ?? '')} · ${String(entity['code'] ?? '')}`);
   }
 
   askDelete(row: HierarchyTreeRow): void {
