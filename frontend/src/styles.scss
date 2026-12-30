@@ -146,6 +146,7 @@ table.dt { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .dt td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
 .dt tbody tr:hover td { background: var(--surface-hover); }
 .dt tr.group td { background: var(--primary-soft); color: var(--primary-soft-text); font-weight: 700; font-size: 12.5px; text-transform: uppercase; letter-spacing: .03em; }
+.empty { padding: 36px; text-align: center; color: var(--text-muted); }
 
 /* ---------------- Onglets ---------------- */
 .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); overflow-x: auto; }

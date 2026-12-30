@@ -1,18 +1,35 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
-export type HierarchyTreeKind = 'section' | 'cycle' | 'niveau' | 'classe' | 'vide';
+// Colonne supplémentaire d'une ligne (après la colonne « libellé », avant la colonne des actions).
+export type HierarchyTreeCell =
+  | { kind: 'text'; value: string }
+  | { kind: 'text-small'; value: string }
+  | { kind: 'mono'; value: string }
+  | { kind: 'mono-small'; value: string };
 
 export interface HierarchyTreeRow {
   key: string;
-  kind: HierarchyTreeKind;
+  // Identifiant de branche : sert de classe CSS (struct-<kind>) et à la logique de rendu.
+  kind: string;
+  // Ligne de groupe : libellé non gras, icône, colonnes non passées en majuscules.
+  group: boolean;
   label: string;
-  code: string;
+  // Icône PrimeIcons affichée avant le libellé (lignes de groupe).
+  icon?: string;
+  // Tag affiché avant le libellé (lignes non-groupe de la structure).
+  tagLabelKey?: string;
+  tagStyle?: 'info' | 'secondary';
+  // Code affiché en ligne avant le libellé (lignes « matière »).
+  inlineCode?: string;
+  // Détail affiché en ligne après le libellé (ligne de groupe, ex. « 3 matière(s) »).
+  inlineDetail?: string;
   depth: number;
-  details: string;
+  // Colonnes supplémentaires (entre le libellé et les actions).
+  cells: HierarchyTreeCell[];
   childCount: number;
-  kindLabel: string;
-  message: string;
+  // Message de l'état vide d'une branche (kind « vide »).
+  message?: string;
   addKind?: string;
   addKindLabel?: string;
   addParentId?: number;
@@ -33,6 +50,12 @@ export interface HierarchyTreeRow {
 })
 export class HierarchyTreeComponent {
   readonly rows = input.required<HierarchyTreeRow[]>();
+  // En-têtes traduits, colonne des actions exclue (la 1re colonne est celle du libellé / de l'arbre).
+  readonly columnLabelKeys = input<string[]>(['c.libelle', 'c.code', 'adm.details']);
+  // Décalage (px) appliqué par niveau de profondeur.
+  readonly indentation = input(22);
+  // Message affiché lorsqu'il n'y a aucune ligne (traduit).
+  readonly emptyMessage = input('');
   readonly toggleNode = output<string>();
   readonly add = output<{ kind: string; parentId: number }>();
   readonly edit = output<HierarchyTreeRow>();

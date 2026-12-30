@@ -1,0 +1,114 @@
+<div class="card">
+  <div class="card-head">
+    <div>
+      <h2>{{ 'adm.matieresEns' | translate }}</h2>
+      <div class="small muted">{{ 'adm.matieresEnsAide' | translate }}</div>
+    </div>
+    <div class="row">
+      @if (canAddGroupe()) {
+        <button type="button" class="btn outlined sm" (click)="openCreateGroupe()"><i class="pi pi-plus"></i>{{ 'adm.groupe' | translate }}</button>
+      }
+      @if (canAddMatiere()) {
+        <button type="button" class="btn sm" (click)="openCreateMatiere()"><i class="pi pi-plus"></i>{{ 'c.matiere' | translate }}</button>
+      }
+    </div>
+  </div>
+  @if (groupes().length) {
+    <div class="card-body row" style="padding-top:8px;padding-bottom:8px;border-bottom:1px solid var(--border)">
+      <button type="button" class="btn text sm" (click)="expandAll()"><i class="pi pi-angle-double-down"></i>{{ 'adm.toutDeplier' | translate }}</button>
+      <button type="button" class="btn text sm" (click)="collapseAll()"><i class="pi pi-angle-double-right"></i>{{ 'adm.toutPlier' | translate }}</button>
+    </div>
+  }
+  @if (error(); as message) {
+    <div class="card-body" style="padding-top:0">
+      <div class="message danger"><i class="pi pi-times-circle"></i><div class="small">{{ message | translate }}</div><button type="button" class="btn secondary sm" (click)="reload()">{{ 'c.reessayer' | translate }}</button></div>
+    </div>
+  }
+  @if (operationError()) {
+    <div class="card-body" style="padding-top:0"><div class="message danger"><i class="pi pi-times-circle"></i><div class="small">{{ operationError() | translate }}</div></div></div>
+  }
+  @if (loading()) {
+    <div class="card-body"><p-skeleton height="240px" shape="rectangle" styleClass="w-full block"></p-skeleton></div>
+  } @else {
+    <div class="table-wrap">
+      <app-hierarchy-tree [rows]="rows()" [columnLabelKeys]="columns" [indentation]="indentation" [emptyMessage]="emptyMessage" (toggleNode)="toggle($event)" (add)="openCreateMatiere($any($event).parentId)" (edit)="onEdit($event)" (remove)="askDelete($event)" />
+    </div>
+  }
+  <div class="card-body small muted" style="border-top:1px solid var(--border)"><i class="pi pi-info-circle"></i> {{ 'adm.matieresEnsInfo' | translate }}</div>
+</div>
+
+@if (groupeDraft(); as entity) {
+  <div class="overlay" (click)="closeDialogs()" (keydown)="$event.stopPropagation()" (keyup)="$event.stopPropagation()">
+    <dialog class="dialog" open (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()" (keyup)="$event.stopPropagation()">
+      <div class="dialog-head">
+        <h2>{{ (entity.id ? 'adm.modifierGroupeMatiere' : 'adm.ajouterGroupeMatiere') | translate:groupeTitleParams(entity) }}</h2>
+        <button type="button" class="btn text icon rounded" (click)="closeDialogs()" [attr.aria-label]="'c.fermer' | translate"><i class="pi pi-times"></i></button>
+      </div>
+      <div class="dialog-body">
+        <form id="form-groupe-matiere" (submit)="$event.preventDefault(); saveGroupe()">
+          <div class="stack">
+            <div class="form-grid">
+              <div class="field full"><label for="gm-libelle">{{ 'c.libelle' | translate }} *</label><input class="input" id="gm-libelle" name="libelle" type="text" maxlength="60" [value]="entity.libelle" (input)="updateGroupe($any($event.target).value)" required></div>
+            </div>
+            @if (formError()) {
+              <div class="message danger"><i class="pi pi-times-circle"></i><div class="small">{{ formError() }}</div></div>
+            }
+          </div>
+        </form>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn secondary" (click)="closeDialogs()">{{ 'c.annuler' | translate }}</button>
+        <button type="submit" form="form-groupe-matiere" class="btn" [disabled]="saving()"><i class="pi pi-check"></i>{{ 'c.enregistrer' | translate }}</button>
+      </div>
+    </dialog>
+  </div>
+}
+
+@if (matiereDraft(); as entity) {
+  <div class="overlay" (click)="closeDialogs()" (keydown)="$event.stopPropagation()" (keyup)="$event.stopPropagation()">
+    <dialog class="dialog" open (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()" (keyup)="$event.stopPropagation()">
+      <div class="dialog-head">
+        <h2>{{ (entity.id ? 'adm.modifierMatiere' : 'adm.ajouterMatiere') | translate:matiereTitleParams(entity) }}</h2>
+        <button type="button" class="btn text icon rounded" (click)="closeDialogs()" [attr.aria-label]="'c.fermer' | translate"><i class="pi pi-times"></i></button>
+      </div>
+      <div class="dialog-body">
+        <form id="form-matiere-ens" (submit)="$event.preventDefault(); saveMatiere()">
+          <div class="stack">
+            <div class="form-grid">
+              <div class="field full">
+                <label for="me-groupe">{{ 'adm.groupe' | translate }} *</label>
+                <select class="select" id="me-groupe" name="groupe" [disabled]="entity.lockedGroupe" (change)="updateMatiereGroupe($any($event.target).value)">
+                  <option value="" [selected]="!entity.groupeId">{{ 'c.choisir' | translate }}</option>
+                  @for (groupe of groupes(); track groupe.id) {
+                    <option [value]="groupe.id" [selected]="entity.groupeId === groupe.id">{{ groupe.libelle }}</option>
+                  }
+                </select>
+                @if (entity.lockedGroupe) { <span class="small muted"><i class="pi pi-lock"></i> {{ 'adm.groupeFixe' | translate }}</span> }
+              </div>
+              <div class="field"><label for="me-code">{{ 'c.code' | translate }} *</label><input class="input" id="me-code" name="code" type="text" maxlength="10" [value]="entity.code" (input)="updateMatiere('code',$any($event.target).value)" required></div>
+              <div class="field"><label for="me-libelle">{{ 'c.libelle' | translate }} *</label><input class="input" id="me-libelle" name="libelle" type="text" maxlength="60" [value]="entity.libelle" (input)="updateMatiere('libelle',$any($event.target).value)" required></div>
+            </div>
+            @if (entity.id) {
+              <div class="small muted"><i class="pi pi-info-circle"></i> {{ 'adm.aideRenommerMatiere' | translate }}</div>
+            }
+            @if (formError()) {
+              <div class="message danger"><i class="pi pi-times-circle"></i><div class="small">{{ formError() }}</div></div>
+            }
+          </div>
+        </form>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn secondary" (click)="closeDialogs()">{{ 'c.annuler' | translate }}</button>
+        <button type="submit" form="form-matiere-ens" class="btn" [disabled]="saving()"><i class="pi pi-check"></i>{{ 'c.enregistrer' | translate }}</button>
+      </div>
+    </dialog>
+  </div>
+}
+
+@if (deleting(); as entry) {
+  @if (entry.kind === 'groupe') {
+    <app-confirm-dialog [messageKey]="'adm.confirmerSuppressionGroupe'" [messageParams]="{ g: entry.libelle }" (confirm)="confirmDelete()" (dismiss)="deleting.set(null)" />
+  } @else {
+    <app-confirm-dialog [messageKey]="'adm.confirmerSuppressionMatiere'" [messageParams]="{ m: entry.libelle }" (confirm)="confirmDelete()" (dismiss)="deleting.set(null)" />
+  }
+}

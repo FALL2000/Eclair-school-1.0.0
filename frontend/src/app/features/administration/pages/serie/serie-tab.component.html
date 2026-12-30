@@ -1,0 +1,58 @@
+<div class="card">
+  <div class="card-head">
+    <div>
+      <h2>{{ 'adm.series' | translate }}</h2>
+      <div class="small muted">{{ 'adm.seriesAide' | translate }}</div>
+    </div>
+    @if (canAdd()) {
+      <button type="button" class="btn sm" (click)="openCreate()"><i class="pi pi-plus"></i>{{ 'adm.aj.serie' | translate }}</button>
+    }
+  </div>
+  @if (error(); as message) {
+    <div class="card-body" style="padding-top:0">
+      <div class="message danger"><i class="pi pi-times-circle"></i><div class="small">{{ message | translate }}</div><button type="button" class="btn secondary sm" (click)="reload()">{{ 'c.reessayer' | translate }}</button></div>
+    </div>
+  }
+  @if (operationError()) {
+    <div class="card-body" style="padding-top:0"><div class="message danger"><i class="pi pi-times-circle"></i><div class="small">{{ operationError() | translate }}</div></div></div>
+  }
+  @if (loading()) {
+    <div class="card-body"><p-skeleton height="240px" shape="rectangle" styleClass="w-full block"></p-skeleton></div>
+  } @else {
+    <div class="table-wrap">
+      <app-data-table [columnLabelKeys]="columns" [rows]="rows()" [emptyMessage]="emptyMessage" (action)="onAction($event)" />
+    </div>
+  }
+</div>
+
+@if (draft(); as entity) {
+  <div class="overlay" (click)="closeDialog()" (keydown)="$event.stopPropagation()" (keyup)="$event.stopPropagation()">
+    <dialog class="dialog" open (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()" (keyup)="$event.stopPropagation()">
+      <div class="dialog-head">
+        <h2>{{ (entity.id ? 'adm.modifierStruct' : 'adm.ajouterStruct') | translate:titleParams(entity) }}</h2>
+        <button type="button" class="btn text icon rounded" (click)="closeDialog()" [attr.aria-label]="'c.fermer' | translate"><i class="pi pi-times"></i></button>
+      </div>
+      <div class="dialog-body">
+        <form id="form-serie" (submit)="$event.preventDefault(); save()">
+          <div class="stack">
+            <div class="form-grid">
+              <div class="field"><label for="se-code">{{ 'c.code' | translate }} *</label><input class="input" id="se-code" name="code" type="text" maxlength="10" [value]="entity.code" (input)="updateDraft('code',$any($event.target).value)" required></div>
+              <div class="field"><label for="se-libelle">{{ 'c.libelle' | translate }} *</label><input class="input" id="se-libelle" name="libelle" type="text" maxlength="60" [value]="entity.libelle" (input)="updateDraft('libelle',$any($event.target).value)" required></div>
+            </div>
+            @if (formError()) {
+              <div class="message danger"><i class="pi pi-times-circle"></i><div class="small">{{ formError() }}</div></div>
+            }
+          </div>
+        </form>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn secondary" (click)="closeDialog()">{{ 'c.annuler' | translate }}</button>
+        <button type="submit" form="form-serie" class="btn" [disabled]="saving()"><i class="pi pi-check"></i>{{ 'c.enregistrer' | translate }}</button>
+      </div>
+    </dialog>
+  </div>
+}
+
+@if (deleting(); as serie) {
+  <app-confirm-dialog [messageKey]="'adm.confirmerSuppressionStruct'" [messageParams]="{ x: serie.libelle }" [detail]="deleteDetail()" (confirm)="confirmDelete()" (dismiss)="deleting.set(null)" />
+}

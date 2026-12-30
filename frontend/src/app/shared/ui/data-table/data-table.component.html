@@ -1,0 +1,41 @@
+<table class="dt">
+  <thead>
+    <tr>
+      @for (labelKey of columnLabelKeys(); track $index) { <th>{{ labelKey | translate }}</th> }
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    @if (!rows().length) {
+      <tr><td [attr.colspan]="columnLabelKeys().length + 1"><div class="empty">{{ emptyMessage() | translate }}</div></td></tr>
+    } @else {
+      @for (row of rows(); track row.id) {
+        <tr>
+          @for (cell of row.cells; track $index) {
+            @switch (cell.kind) {
+              @case ('mono') { <td class="mono">{{ cell.value }}</td> }
+              @case ('strong') { <td><b>{{ cell.value }}</b></td> }
+              @case ('tags') {
+                <td>
+                  @if (cell.values.length) {
+                    <div class="row">@for (value of cell.values; track $index) { <span class="tag info">{{ value }}</span> }</div>
+                  } @else {
+                    <span class="muted">—</span>
+                  }
+                </td>
+              }
+              @default { <td>{{ cell.value }}</td> }
+            }
+          }
+          <td class="right" style="white-space:nowrap">
+            @for (item of row.actions; track item.name) {
+              <button type="button" class="btn text icon sm" [disabled]="!!item.disabled" (click)="action.emit({ name: item.name, row })" [title]="item.reason || (item.labelKey | translate)" [attr.aria-label]="item.labelKey | translate">
+                <i class="pi pi-{{ item.icon }}" [style.color]="item.danger ? 'var(--danger)' : null"></i>
+              </button>
+            }
+          </td>
+        </tr>
+      }
+    }
+  </tbody>
+</table>

@@ -8,14 +8,16 @@ import { catchError, of } from 'rxjs';
 import { selectUser } from '../../../../state/auth/auth.selectors';
 import { AuthService, SchoolYearInformation } from '../../../../core/services/auth.service';
 import { ToastService } from '../../../../core/services/toast.service';
-import { HierarchyTreeComponent, HierarchyTreeRow } from '../../../../shared/ui/hierarchy-tree/hierarchy-tree.component';
+import { HierarchyTreeCell, HierarchyTreeComponent, HierarchyTreeRow } from '../../../../shared/ui/hierarchy-tree/hierarchy-tree.component';
+import { ConfirmDialogComponent } from '../../../../shared/ui/confirm-dialog/confirm-dialog.component';
 import * as actions from '../../data-access/administration.actions';
 import { selectStructure } from '../../data-access/administration.selectors';
 import { AdministrationEntity, AdministrationResource, parentIdOf } from '../../data-access/administration.models';
 
 type StructureKind = 'section' | 'cycle' | 'niveau' | 'classe';
+type StructureResource = 'sections' | 'cycles' | 'niveaux' | 'classes';
 
-const RESOURCE: Record<StructureKind, AdministrationResource> = { section: 'sections', cycle: 'cycles', niveau: 'niveaux', classe: 'classes' };
+const RESOURCE: Record<StructureKind, StructureResource> = { section: 'sections', cycle: 'cycles', niveau: 'niveaux', classe: 'classes' };
 const LABEL: Record<StructureKind, string> = { section: 'adm.section', cycle: 'adm.cycle', niveau: 'c.niveau', classe: 'c.classe' };
 // Libellé traduit par ressource (pour les toasts de succès)
 const RESOURCE_LABEL: Partial<Record<AdministrationResource, string>> = { sections: LABEL.section, cycles: LABEL.cycle, niveaux: LABEL.niveau, classes: LABEL.classe };
@@ -50,7 +52,7 @@ interface StructureData {
 @Component({
   selector: 'app-structure-tab',
   standalone: true,
-  imports: [TranslateModule, HierarchyTreeComponent, SkeletonModule],
+  imports: [TranslateModule, HierarchyTreeComponent, ConfirmDialogComponent, SkeletonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './structure-tab.component.html',
 })
@@ -118,7 +120,11 @@ export class StructureTabComponent {
   // Section > cycles : la section est un groupe, les cycles sont repliables
   private appendSectionRows(section: AdministrationEntity, rows: HierarchyTreeRow[]): void {
     const cycles = this.children('cycles', section.id);
-    rows.push(this.createRow('section', section, 0, this.translate.instant('adm.nbCycles', { n: cycles.length }), cycles.length, 'cycle', section.id));
+    const cells: HierarchyTreeCell[] = [
+      { kind: 'mono', value: String(section.code) },
+      { kind: 'text', value: this.translate.instant('adm.nbCycles', { n: cycles.length }) },
+    ];
+    rows.push(this.createRow('section', section, 0, cells, cycles.length, 'cycle', section.id));
     if (!this.isExpanded('section', section.id)) return;
     if (!cycles.length) { rows.push(this.emptyRow('section', section.id, 0, 'adm.aucunCycle')); return; }
     for (const cycle of cycles) this.appendCycleRows(cycle, rows);
@@ -126,7 +132,11 @@ export class StructureTabComponent {
 
   private appendCycleRows(cycle: AdministrationEntity, rows: HierarchyTreeRow[]): void {
     const niveaux = this.children('niveaux', cycle.id);
-    rows.push(this.createRow('cycle', cycle, 0, this.translate.instant('adm.nbNiveaux', { n: niveaux.length }), niveaux.length, 'niveau', cycle.id));
+    const cells: HierarchyTreeCell[] = [
+      { kind: 'mono-small', value: String(cycle.code) },
+      { kind: 'text-small', value: this.translate.instant('adm.nbNiveaux', { n: niveaux.length }) },
+    ];
+    rows.push(this.createRow('cycle', cycle, 0, cells, niveaux.length, 'niveau', cycle.id));
     if (!this.isExpanded('cycle', cycle.id)) return;
     if (!niveaux.length) { rows.push(this.emptyRow('cycle', cycle.id, 1, 'adm.aucunNiveau')); return; }
     for (const niveau of niveaux) this.appendNiveauRows(niveau, rows);
@@ -140,10 +150,21 @@ export class StructureTabComponent {
     if (typeof niveau.montant_inscription === 'number') parts.push(this.translate.instant('adm.inscriptionDe', { m: this.fcfa(niveau.montant_inscription) }));
     if (serie) parts.push(serie.libelle);
     parts.push(this.translate.instant('adm.nbClasses', { n: classes.length }));
-    rows.push(this.createRow('niveau', niveau, 1, parts.join(' · '), classes.length, 'classe', niveau.id));
+    const cells: HierarchyTreeCell[] = [
+      { kind: 'mono-small', value: String(niveau.code) },
+      { kind: 'text-small', value: parts.join(' · ') },
+    ];
+    rows.push(this.createRow('niveau', niveau, 1, cells, classes.length, 'classe', niveau.id));
     if (!this.isExpanded('niveau', niveau.id)) return;
     if (!classes.length) { rows.push(this.emptyRow('niveau', niveau.id, 2, 'adm.aucuneClasse')); return; }
-    for (const classe of classes) rows.push(this.createRow('classe', classe, 2, '', 0));
+    for (const classe of classes) {
+      const classeCells: HierarchyTreeCell[] = [{ kind: 'mono-small', value: String(classe.code) }, { kind: 'text-small', value: '' }];
+      rows.push(this.createRow('classe', classe, 2, classeCells, 0));
+    }
+  }
+
+  private entities(resource: StructureResource): AdministrationEntity[] {
+    return this.structure()[resource];
   }
 
   private children<K extends 'cycles' | 'niveaux' | 'classes'>(resource: K, parentId: number): StructureData[K] {
@@ -151,10 +172,14 @@ export class StructureTabComponent {
     return list.filter((item) => parentIdOf(item, resource) === parentId) as StructureData[K];
   }
 
-  private createRow(kind: StructureKind, item: AdministrationEntity, depth: number, details: string, childCount: number, addKind?: StructureKind, addParentId?: number): HierarchyTreeRow {
+  private createRow(kind: StructureKind, item: AdministrationEntity, depth: number, cells: HierarchyTreeCell[], childCount: number, addKind?: StructureKind, addParentId?: number): HierarchyTreeRow {
+    const isSection = kind === 'section';
     const row: HierarchyTreeRow = {
-      key: `${kind}:${item.id}`, kind, kindLabel: LABEL[kind], label: item.libelle, code: item.code,
-      depth, details, childCount, message: '', canEdit: this.can(`${kind}:modifier`),
+      key: `${kind}:${item.id}`, kind, group: isSection, label: item.libelle,
+      icon: isSection ? 'sitemap' : undefined,
+      tagLabelKey: isSection ? undefined : LABEL[kind],
+      tagStyle: kind === 'classe' ? 'secondary' : 'info',
+      depth, cells, childCount, canEdit: this.can(`${kind}:modifier`),
       canDelete: this.can(`${kind}:supprimer`), expanded: this.isExpanded(kind, item.id),
     };
     if (addKind && this.can(`${addKind}:ajouter`)) {
@@ -169,7 +194,7 @@ export class StructureTabComponent {
   }
 
   private emptyRow(kind: StructureKind, id: number, depth: number, message: string): HierarchyTreeRow {
-    return { key: `vide:${kind}:${id}`, kind: 'vide', kindLabel: '', label: '', code: '', depth, details: '', childCount: 0, message, canEdit: false, canDelete: false, expanded: true };
+    return { key: `vide:${kind}:${id}`, kind: 'vide', group: false, label: '', depth, cells: [], childCount: 0, message, canEdit: false, canDelete: false, expanded: true };
   }
 
   private isExpanded(kind: StructureKind, id: number): boolean { return !this.collapsed().has(`${kind}:${id}`); }
@@ -213,7 +238,7 @@ export class StructureTabComponent {
     const kind = row.kind as StructureKind;
     const resource = RESOURCE[kind];
     const id = Number(row.key.split(':')[1]);
-    const item = this.structure()[resource].find((entry) => Number(entry['id']) === id);
+    const item = this.entities(resource).find((entry) => Number(entry['id']) === id);
     if (!item) return;
     const parentId = parentIdOf(item, resource) ?? undefined;
     this.formError.set('');
@@ -292,7 +317,7 @@ export class StructureTabComponent {
     if (!code || !draft.libelle.trim()) { this.formError.set(this.translate.instant('adm.errChamps')); return; }
     if (draft.kind === 'niveau' && Number(draft.montantInscription) < 0) { this.formError.set(this.translate.instant('adm.errMontant')); return; }
     const resource = RESOURCE[draft.kind];
-    const duplicate = this.structure()[resource].some((item) => item.id !== draft.id && String(item.code).toLowerCase() === code.toLowerCase());
+    const duplicate = this.entities(resource).some((item) => item.id !== draft.id && String(item.code).toLowerCase() === code.toLowerCase());
     if (duplicate) { this.formError.set(this.translate.instant('adm.errCode', { c: code })); return; }
     const entity: Record<string, unknown> = { code, libelle: draft.libelle.trim().toUpperCase() };
     if (draft.kind === 'niveau') entity['montant_inscription'] = Number(draft.montantInscription ?? 0);

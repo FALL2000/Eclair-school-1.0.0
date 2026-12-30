@@ -15,6 +15,9 @@ const RELATED_RESOURCES: Record<AdministrationResource, AdministrationResource[]
   niveaux: ['niveaux', 'classes'],
   classes: ['classes'],
   series: ['series'],
+  // Le groupe embarque ses matières : recharger le groupe suffit à rafraîchir les deux.
+  groupesMatiere: ['groupesMatiere'],
+  matieres: ['groupesMatiere'],
 };
 
 @Injectable()
@@ -49,7 +52,7 @@ export class AdministrationEffects {
     return this.api.save(mutation).pipe(
       switchMap((entity) => [
         actions.saveAdministrationEntitySuccess({ resource: mutation.resource, entity, requestId: mutation.requestId }),
-        ...RELATED_RESOURCES[mutation.resource].filter((resource) => resource !== mutation.resource).map((resource) => actions.loadAdministrationResource({ resource, force: true })),
+        ...RELATED_RESOURCES[mutation.resource].map((resource) => actions.loadAdministrationResource({ resource, force: true })),
       ]),
       catchError((error: unknown) => of(actions.saveAdministrationEntityFailure({ resource: mutation.resource, error: administrationErrorMessage(error), requestId: mutation.requestId }))),
     );

@@ -1,4 +1,4 @@
-export type AdministrationResource = 'sections' | 'cycles' | 'niveaux' | 'classes' | 'series';
+export type AdministrationResource = 'sections' | 'cycles' | 'niveaux' | 'classes' | 'series' | 'groupesMatiere' | 'matieres';
 
 export interface AdministrationEntity extends Record<string, unknown> {
   id: number;
@@ -16,12 +16,27 @@ export interface Niveau extends AdministrationEntity {
 export type Classe = AdministrationEntity & { id_niveau: number };
 export type Serie = AdministrationEntity;
 
+export interface Matiere extends AdministrationEntity {
+  id: number;
+  code: string;
+  libelle: string;
+}
+
+// Un groupe de matières est chargé avec ses matières (GET /groupe-matiere/all_with_matieres).
+export interface GroupeMatiere extends AdministrationEntity {
+  id: number;
+  libelle: string;
+  matieres?: Matiere[];
+}
+
 export interface AdministrationState {
   sections: Section[];
   cycles: Cycle[];
   niveaux: Niveau[];
   classes: Classe[];
   series: Serie[];
+  groupesMatiere: GroupeMatiere[];
+  matieres: Matiere[];
   loadedAt: Partial<Record<AdministrationResource, number>>;
   loading: Partial<Record<AdministrationResource, boolean>>;
   errors: Partial<Record<AdministrationResource, string | null>>;

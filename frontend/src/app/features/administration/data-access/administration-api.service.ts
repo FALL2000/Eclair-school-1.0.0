@@ -6,6 +6,7 @@ import { AdministrationEntity, AdministrationResource, EntityMutation } from './
 
 const RESOURCE_PATH: Record<AdministrationResource, string> = {
   sections: 'section', cycles: 'cycle', niveaux: 'niveau', classes: 'classe', series: 'serie',
+  groupesMatiere: 'groupe-matiere', matieres: 'matiere',
 };
 
 @Injectable({ providedIn: 'root' })
@@ -13,7 +14,9 @@ export class AdministrationApiService {
   private readonly http = inject(HttpClient);
 
   list(resource: AdministrationResource): Observable<AdministrationEntity[]> {
-    return this.http.get<AdministrationEntity[]>(`${API_BASE_URL}/${RESOURCE_PATH[resource]}/all`);
+    // Les groupes de matières sont chargés avec leurs matières pour éviter un second appel.
+    const suffix = resource === 'groupesMatiere' ? 'all_with_matieres' : 'all';
+    return this.http.get<AdministrationEntity[]>(`${API_BASE_URL}/${RESOURCE_PATH[resource]}/${suffix}`);
   }
 
   save(mutation: EntityMutation): Observable<AdministrationEntity> {
@@ -26,6 +29,8 @@ export class AdministrationApiService {
         parentName = 'section_id';
       } else if (mutation.resource === 'niveaux') {
         parentName = 'cycle_id';
+      } else if (mutation.resource === 'matieres') {
+        parentName = 'groupe_matiere_id';
       } else {
         parentName = 'niveau_id';
       }

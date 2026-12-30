@@ -94,19 +94,5 @@
 }
 
 @if (deleting(); as row) {
-  <div class="overlay" (click)="deleting.set(null)" (keydown)="$event.stopPropagation()" (keyup)="$event.stopPropagation()">
-    <dialog class="dialog" open (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()" (keyup)="$event.stopPropagation()">
-      <div class="dialog-head">
-        <h2>{{ 'c.confirmation' | translate }}</h2>
-        <button type="button" class="btn text icon rounded" (click)="deleting.set(null)" [attr.aria-label]="'c.fermer' | translate"><i class="pi pi-times"></i></button>
-      </div>
-      <div class="dialog-body">
-        <div class="row"><i class="pi pi-exclamation-triangle" style="font-size:22px;color:var(--warn)"></i><span>{{ 'adm.confirmerSuppressionStruct' | translate:{ x: row.label } }} {{ deleteDetail() }}</span></div>
-      </div>
-      <div class="dialog-foot">
-        <button type="button" class="btn secondary" (click)="deleting.set(null)">{{ 'c.annuler' | translate }}</button>
-        <button type="button" class="btn danger" (click)="confirmDelete()">{{ 'c.confirmer' | translate }}</button>
-      </div>
-    </dialog>
-  </div>
+  <app-confirm-dialog [messageKey]="'adm.confirmerSuppressionStruct'" [messageParams]="{ x: row.label }" [detail]="deleteDetail()" (confirm)="confirmDelete()" (dismiss)="deleting.set(null)" />
 }

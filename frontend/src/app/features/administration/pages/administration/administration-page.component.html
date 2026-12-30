@@ -5,6 +5,8 @@
       @for (tab of tabs(); track tab.id) { <a class="tab" [class.on]="activeTab() === tab.id" [attr.aria-current]="activeTab() === tab.id ? 'page' : null" [routerLink]="['/administration',tab.id]">{{ tab.label | translate }}</a> }
     </nav>
     @if (activeTab() === 'structure') { <app-structure-tab /> }
+    @else if (activeTab() === 'series') { <app-serie-tab /> }
+    @else if (activeTab() === 'matieresEns') { <app-matieres-ens-tab /> }
     @else { <section class="placeholder" role="tabpanel"><h2>{{ activeLabel() | translate }}</h2><p>{{ 'adm.ongletEnPreparation' | translate }}</p></section> }
   } @else { <section class="placeholder"><p>{{ 'c.accesRefuseTexte' | translate }}</p></section> }
 </main>

@@ -3,7 +3,7 @@ import * as actions from './administration.actions';
 import { AdministrationResource, AdministrationState } from './administration.models';
 
 export const initialAdministrationState: AdministrationState = {
-  sections: [], cycles: [], niveaux: [], classes: [], series: [], loadedAt: {}, loading: {}, errors: {},
+  sections: [], cycles: [], niveaux: [], classes: [], series: [], groupesMatiere: [], matieres: [], loadedAt: {}, loading: {}, errors: {},
 };
 
 function withEntities(state: AdministrationState, resource: AdministrationResource, entities: AdministrationState[AdministrationResource]): AdministrationState {

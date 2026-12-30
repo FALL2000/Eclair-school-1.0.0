@@ -1,0 +1,18 @@
+<div class="overlay" (click)="dismiss.emit()" (keydown)="$event.stopPropagation()" (keyup)="$event.stopPropagation()">
+  <dialog class="dialog" open (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()" (keyup)="$event.stopPropagation()">
+    <div class="dialog-head">
+      <h2>{{ titleKey() | translate }}</h2>
+      <button type="button" class="btn text icon rounded" (click)="dismiss.emit()" [attr.aria-label]="'c.fermer' | translate"><i class="pi pi-times"></i></button>
+    </div>
+    <div class="dialog-body">
+      <div class="row">
+        <i class="pi pi-exclamation-triangle" style="font-size:22px;color:var(--warn)"></i>
+        <span>{{ messageKey() | translate:messageParams() }} {{ detail() }}</span>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn secondary" (click)="dismiss.emit()">{{ 'c.annuler' | translate }}</button>
+      <button type="button" class="btn danger" (click)="confirm.emit()">{{ 'c.confirmer' | translate }}</button>
+    </div>
+  </dialog>
+</div>

@@ -1,3 +1,7 @@
 /* L'arbre du paramétrage reprend les classes globales de la maquette
    (.dt, .dt tr.group td, .row, .tag, .btn.text, .tree-toggle…) définies
-   dans src/styles.scss : aucun style local n'est nécessaire. */
+   dans src/styles.scss. Seules les colonnes des lignes de groupe sont
+   neutralisées (pas de passage en majuscules), comme dans la maquette. */
+.dt tr.group td.raw { text-transform: none; letter-spacing: 0; }
+.dt tr.group td.raw-soft { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.tree-detail { text-transform: none; letter-spacing: 0; font-weight: 500; }

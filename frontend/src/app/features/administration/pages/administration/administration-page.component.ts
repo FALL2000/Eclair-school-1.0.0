@@ -6,6 +6,8 @@ import { Store } from '@ngrx/store';
 import { TranslateModule } from '@ngx-translate/core';
 import { selectUser } from '../../../../state/auth/auth.selectors';
 import { StructureTabComponent } from '../structure/structure-tab.component';
+import { SerieTabComponent } from '../serie/serie-tab.component';
+import { MatieresEnsTabComponent } from '../matieres-ens/matieres-ens-tab.component';
 
 interface AdministrationTab { id: string; label: string; permissions: string[]; }
 
@@ -23,7 +25,7 @@ const TABS: AdministrationTab[] = [
 @Component({
   selector: 'app-administration-page',
   standalone: true,
-  imports: [RouterLink, TranslateModule, StructureTabComponent],
+  imports: [RouterLink, TranslateModule, StructureTabComponent, SerieTabComponent, MatieresEnsTabComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './administration-page.component.html',
   styles: [`
