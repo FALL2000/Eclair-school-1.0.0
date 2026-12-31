@@ -45,7 +45,7 @@
         <button type="button" class="btn text icon rounded" (click)="closeDialogs()" [attr.aria-label]="'c.fermer' | translate"><i class="pi pi-times"></i></button>
       </div>
       <div class="dialog-body">
-        <form id="form-groupe-matiere" (submit)="$event.preventDefault(); saveGroupe()">
+        <form id="form-groupe-matiere" novalidate (submit)="$event.preventDefault(); saveGroupe()">
           <div class="stack">
             <div class="form-grid">
               <div class="field full"><label for="gm-libelle">{{ 'c.libelle' | translate }} *</label><input class="input" id="gm-libelle" name="libelle" type="text" maxlength="60" [value]="entity.libelle" (input)="updateGroupe($any($event.target).value)" required></div>
@@ -72,7 +72,7 @@
         <button type="button" class="btn text icon rounded" (click)="closeDialogs()" [attr.aria-label]="'c.fermer' | translate"><i class="pi pi-times"></i></button>
       </div>
       <div class="dialog-body">
-        <form id="form-matiere-ens" (submit)="$event.preventDefault(); saveMatiere()">
+        <form id="form-matiere-ens" novalidate (submit)="$event.preventDefault(); saveMatiere()">
           <div class="stack">
             <div class="form-grid">
               <div class="field full">
@@ -105,10 +105,6 @@
   </div>
 }
 
-@if (deleting(); as entry) {
-  @if (entry.kind === 'groupe') {
-    <app-confirm-dialog [messageKey]="'adm.confirmerSuppressionGroupe'" [messageParams]="{ g: entry.libelle }" (confirm)="confirmDelete()" (dismiss)="deleting.set(null)" />
-  } @else {
-    <app-confirm-dialog [messageKey]="'adm.confirmerSuppressionMatiere'" [messageParams]="{ m: entry.libelle }" (confirm)="confirmDelete()" (dismiss)="deleting.set(null)" />
-  }
+@if (deleting()) {
+  <app-confirm-dialog [messageKey]="deleteMessage().key" [messageParams]="deleteMessage().params" (confirm)="confirmDelete()" (dismiss)="deleting.set(null)" />
 }

@@ -40,7 +40,7 @@
         <button type="button" class="btn text icon rounded" (click)="closeDialog()" [attr.aria-label]="'c.fermer' | translate"><i class="pi pi-times"></i></button>
       </div>
       <div class="dialog-body">
-        <form id="form-structure" (submit)="$event.preventDefault(); save()">
+        <form id="form-structure" novalidate (submit)="$event.preventDefault(); save()">
           <div class="stack">
             @if (parentChain(entity.kind).length) {
               <div class="form-grid" [style.grid-template-columns]="'repeat(' + parentChain(entity.kind).length + ',minmax(0,1fr))'">

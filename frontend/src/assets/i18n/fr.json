@@ -791,6 +791,7 @@
   "adm.matiereModifiee": "Matière modifiée",
   "adm.matiereSupprimee": "Matière supprimée",
   "adm.confirmerSuppressionGroupe": "Supprimer le groupe « {g} » ?",
+  "adm.confirmerSuppressionGroupeAvecMatieres": "Supprimer le groupe « {g} » et ses {n} matière(s) ? (elles seront également supprimées)",
   "adm.confirmerSuppressionMatiere": "Supprimer la matière « {m} » ? Elle sera retirée des enseignants.",
   "adm.matieresEv": "Matières évaluées",
   "adm.matieresEvAide": "Matières des bulletins d'un niveau, regroupées, avec type, coefficient et barème.",

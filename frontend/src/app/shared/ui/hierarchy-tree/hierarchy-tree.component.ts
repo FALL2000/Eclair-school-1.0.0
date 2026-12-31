@@ -6,7 +6,8 @@ export type HierarchyTreeCell =
   | { kind: 'text'; value: string }
   | { kind: 'text-small'; value: string }
   | { kind: 'mono'; value: string }
-  | { kind: 'mono-small'; value: string };
+  | { kind: 'mono-small'; value: string }
+  | { kind: 'tag'; value: string; tagStyle?: 'info' | 'warn' | 'secondary' };
 
 export interface HierarchyTreeRow {
   key: string;
@@ -56,6 +57,7 @@ export class HierarchyTreeComponent {
   readonly indentation = input(22);
   // Message affiché lorsqu'il n'y a aucune ligne (traduit).
   readonly emptyMessage = input('');
+  readonly emptyMessageParams = input<Record<string, unknown>>({});
   readonly toggleNode = output<string>();
   readonly add = output<{ kind: string; parentId: number }>();
   readonly edit = output<HierarchyTreeRow>();

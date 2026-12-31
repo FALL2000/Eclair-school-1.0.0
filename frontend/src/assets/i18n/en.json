@@ -791,6 +791,7 @@
   "adm.matiereModifiee": "Subject updated",
   "adm.matiereSupprimee": "Subject deleted",
   "adm.confirmerSuppressionGroupe": "Delete group “{g}”?",
+  "adm.confirmerSuppressionGroupeAvecMatieres": "Delete group \"{g}\" and its {n} subject(s)? They will also be deleted.",
   "adm.confirmerSuppressionMatiere": "Delete subject “{m}”? It will be removed from teachers.",
   "adm.matieresEv": "Assessed subjects",
   "adm.matieresEvAide": "Report card subjects of a level, grouped, with type, coefficient and scale.",

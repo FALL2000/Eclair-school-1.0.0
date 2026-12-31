@@ -7,6 +7,7 @@
     @if (activeTab() === 'structure') { <app-structure-tab /> }
     @else if (activeTab() === 'series') { <app-serie-tab /> }
     @else if (activeTab() === 'matieresEns') { <app-matieres-ens-tab /> }
+    @else if (activeTab() === 'matieres') { <app-matieres-tab /> }
     @else { <section class="placeholder" role="tabpanel"><h2>{{ activeLabel() | translate }}</h2><p>{{ 'adm.ongletEnPreparation' | translate }}</p></section> }
   } @else { <section class="placeholder"><p>{{ 'c.accesRefuseTexte' | translate }}</p></section> }
 </main>

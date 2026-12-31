@@ -18,6 +18,9 @@ const RELATED_RESOURCES: Record<AdministrationResource, AdministrationResource[]
   // Le groupe embarque ses matières : recharger le groupe suffit à rafraîchir les deux.
   groupesMatiere: ['groupesMatiere'],
   matieres: ['groupesMatiere'],
+  groupesMatiereEvalue: ['groupesMatiereEvalue'],
+  matieresEvaluees: ['groupesMatiereEvalue'],
+  baremes: ['baremes', 'groupesMatiereEvalue'],
 };
 
 @Injectable()

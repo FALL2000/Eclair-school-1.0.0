@@ -56,6 +56,14 @@ export class MatieresEnsTabComponent {
   readonly groupeDraft = signal<GroupeDraft | null>(null);
   readonly matiereDraft = signal<MatiereDraft | null>(null);
   readonly deleting = signal<Deletion | null>(null);
+  readonly deleteMessage = computed(() => {
+    const entry = this.deleting();
+    if (!entry) return { key: '', params: {} };
+    if (entry.kind === 'matiere') return { key: 'adm.confirmerSuppressionMatiere', params: { m: entry.libelle } };
+    const count = (this.groupes().find((item) => item.id === entry.id)?.matieres ?? []).length;
+    if (count) return { key: 'adm.confirmerSuppressionGroupeAvecMatieres', params: { g: entry.libelle, n: count } };
+    return { key: 'adm.confirmerSuppressionGroupe', params: { g: entry.libelle } };
+  });
   readonly formError = signal('');
   readonly operationError = signal('');
   readonly saving = signal(false);
@@ -91,7 +99,7 @@ export class MatieresEnsTabComponent {
       inlineDetail: this.translate.instant('adm.nbMatieres', { n: matieres.length }),
       depth: 0, cells: [], childCount: matieres.length,
       canEdit: this.can('groupe_matiere:modifier'), canDelete: this.can('groupe_matiere:supprimer'),
-      deleteReason: this.groupeDeleteReason(matieres.length), expanded: !this.collapsed().has(key),
+      deleteReason: this.groupeDeleteReason(), expanded: !this.collapsed().has(key),
     };
     if (this.can('matiere:ajouter')) { row.addKind = 'matiere'; row.addKindLabel = 'c.matiere'; row.addParentId = groupe.id; }
     return row;
@@ -143,10 +151,9 @@ export class MatieresEnsTabComponent {
     this.operationError.set(result.error);
   }
 
-  private groupeDeleteReason(count: number): string | undefined {
+  private groupeDeleteReason(): string | undefined {
     const year = this.schoolYear();
-    if (year) return this.translate.instant('adm.supprAnneeEnCours', { a: year.libelle });
-    return count ? this.translate.instant('adm.groupeNonVide', { n: count }) : undefined;
+    return year ? this.translate.instant('adm.supprAnneeEnCours', { a: year.libelle }) : undefined;
   }
 
   private matiereDeleteReason(): string | undefined {

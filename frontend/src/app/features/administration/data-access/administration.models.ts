@@ -1,4 +1,5 @@
-export type AdministrationResource = 'sections' | 'cycles' | 'niveaux' | 'classes' | 'series' | 'groupesMatiere' | 'matieres';
+export type AdministrationResource = 'sections' | 'cycles' | 'niveaux' | 'classes' | 'series'
+  | 'groupesMatiere' | 'matieres' | 'groupesMatiereEvalue' | 'matieresEvaluees' | 'baremes';
 
 export interface AdministrationEntity extends Record<string, unknown> {
   id: number;
@@ -29,6 +30,26 @@ export interface GroupeMatiere extends AdministrationEntity {
   matieres?: Matiere[];
 }
 
+export interface MatiereEvalue extends AdministrationEntity {
+  type: string;
+  coefficient: number | null;
+  id_bareme: number;
+}
+
+// Groupe rattaché à un niveau, chargé avec ses matières évaluées
+// (GET /groupe-matiere-evalue/all_with_matieres).
+export interface GroupeMatiereEvalue extends AdministrationEntity {
+  id: number;
+  code: string;
+  libelle: string;
+  id_niveau: number;
+  matiere_evalues: MatiereEvalue[];
+}
+
+export interface Bareme extends AdministrationEntity {
+  valeur_max: number;
+}
+
 export interface AdministrationState {
   sections: Section[];
   cycles: Cycle[];
@@ -37,6 +58,9 @@ export interface AdministrationState {
   series: Serie[];
   groupesMatiere: GroupeMatiere[];
   matieres: Matiere[];
+  groupesMatiereEvalue: GroupeMatiereEvalue[];
+  matieresEvaluees: MatiereEvalue[];
+  baremes: Bareme[];
   loadedAt: Partial<Record<AdministrationResource, number>>;
   loading: Partial<Record<AdministrationResource, boolean>>;
   errors: Partial<Record<AdministrationResource, string | null>>;
@@ -54,6 +78,7 @@ export interface EntityMutation {
   entity?: Partial<AdministrationEntity> & Record<string, unknown>;
   parentId?: number;
   serieId?: number;
+  baremeId?: number;
   requestId: string;
 }
 
@@ -63,6 +88,7 @@ export function parentIdOf(entity: Record<string, unknown>, resource: Administra
     case 'cycles': alternate = 'id_section'; break;
     case 'niveaux': alternate = 'id_cycle'; break;
     case 'classes': alternate = 'id_niveau'; break;
+    case 'groupesMatiereEvalue': alternate = 'id_niveau'; break;
     default: return null;
   }
   const value = entity[alternate];

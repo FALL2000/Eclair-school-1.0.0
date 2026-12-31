@@ -8,6 +8,7 @@ import { selectUser } from '../../../../state/auth/auth.selectors';
 import { StructureTabComponent } from '../structure/structure-tab.component';
 import { SerieTabComponent } from '../serie/serie-tab.component';
 import { MatieresEnsTabComponent } from '../matieres-ens/matieres-ens-tab.component';
+import { MatieresTabComponent } from '../matieres/matieres-tab.component';
 
 interface AdministrationTab { id: string; label: string; permissions: string[]; }
 
@@ -25,7 +26,7 @@ const TABS: AdministrationTab[] = [
 @Component({
   selector: 'app-administration-page',
   standalone: true,
-  imports: [RouterLink, TranslateModule, StructureTabComponent, SerieTabComponent, MatieresEnsTabComponent],
+  imports: [RouterLink, TranslateModule, StructureTabComponent, SerieTabComponent, MatieresEnsTabComponent, MatieresTabComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './administration-page.component.html',
   styles: [`

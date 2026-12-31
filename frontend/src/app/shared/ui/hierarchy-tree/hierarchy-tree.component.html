@@ -7,7 +7,7 @@
   </thead>
   <tbody>
     @if (!rows().length && emptyMessage()) {
-      <tr><td [attr.colspan]="columnLabelKeys().length + 1"><div class="empty">{{ emptyMessage() | translate }}</div></td></tr>
+      <tr><td [attr.colspan]="columnLabelKeys().length + 1"><div class="empty">{{ emptyMessage() | translate:emptyMessageParams() }}</div></td></tr>
     }
     @for (row of rows(); track row.key) {
       @if (row.kind === 'vide') {
@@ -36,6 +36,7 @@
             @switch (cell.kind) {
               @case ('mono') { <td class="mono">{{ cell.value }}</td> }
               @case ('mono-small') { <td class="mono small">{{ cell.value }}</td> }
+              @case ('tag') { <td><span class="tag" [class.info]="!cell.tagStyle || cell.tagStyle === 'info'" [class.warn]="cell.tagStyle === 'warn'" [class.secondary]="cell.tagStyle === 'secondary'">{{ cell.value }}</span></td> }
               @case ('text-small') { <td [class]="row.group ? 'small raw-soft' : 'small'">{{ cell.value }}</td> }
               @default { <td [class]="row.group ? 'raw-soft' : ''">{{ cell.value }}</td> }
             }
