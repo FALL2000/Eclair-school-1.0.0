@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
+import { TableCardsDirective } from '../table-cards/table-cards.directive';
 
 // Cellule = un rendu simple et typé : texte, code (mono), libellé (gras) ou liste de tags.
 export type DataTableCell =
@@ -29,7 +30,7 @@ export interface DataTableRow {
 @Component({
   selector: 'app-data-table',
   standalone: true,
-  imports: [TranslateModule],
+  imports: [TranslateModule, TableCardsDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './data-table.component.html',
 })

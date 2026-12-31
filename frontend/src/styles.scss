@@ -75,7 +75,11 @@ a { color: var(--primary); text-decoration: none; }
 .mono { font-variant-numeric: tabular-nums; }
 .right { text-align: right; }
 .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .stack { display: flex; flex-direction: column; gap: 16px; }
+.center { text-align: center; }
+.grow { flex: 1; }
+.hidden { display: none !important; }
 
 /* ---------------- En-tête de page ---------------- */
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
@@ -85,6 +89,11 @@ a { color: var(--primary); text-decoration: none; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
 .card-body { padding: 18px; }
 .card-head { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.grid { display: grid; gap: 16px; }
+.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.grid-main-side { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 
 /* ---------------- Boutons ---------------- */
 .btn {
@@ -104,6 +113,8 @@ a { color: var(--primary); text-decoration: none; }
 .btn.secondary { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
 .btn.secondary:hover { background: var(--surface-hover); }
 .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn.danger.outlined { background: transparent; color: var(--danger); }
+.btn.danger.outlined:hover { background: var(--danger-soft); }
 .btn.success { background: var(--success); border-color: var(--success); color: #fff; }
 .btn.icon { width: 36px; padding: 0; }
 .btn.icon.sm { width: 30px; }
@@ -113,6 +124,7 @@ a { color: var(--primary); text-decoration: none; }
 /* ---------------- Champs ---------------- */
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .field label { font-size: 13px; font-weight: 600; color: var(--text-soft); }
+.field .hint { font-size: 12px; color: var(--text-muted); }
 .input, .select {
   height: 36px; padding: 0 11px; border: 1px solid var(--border-strong); border-radius: var(--radius);
   background: var(--surface); color: var(--text); font: inherit; width: 100%; min-width: 0;
@@ -125,9 +137,13 @@ a { color: var(--primary); text-decoration: none; }
 }
 .input:hover, .select:hover { border-color: var(--text-muted); }
 .input:focus, .select:focus { outline: none; border-color: var(--primary); box-shadow: var(--focus-ring); }
+.input.invalid { border-color: var(--danger); }
+.input.note { width: 78px; text-align: right; font-variant-numeric: tabular-nums; height: 32px; }
 .input:disabled, .select:disabled { background: var(--surface-alt); color: var(--text); cursor: not-allowed; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
 .form-grid .full { grid-column: 1 / -1; }
+.filters { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+.filters .field { width: 210px; }
 
 /* ---------------- Tag ---------------- */
 .tag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: var(--radius); font-size: 12px; font-weight: 700; white-space: nowrap; background: var(--primary-soft); color: var(--primary-soft-text); }
@@ -145,7 +161,11 @@ table.dt { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .dt thead th { position: sticky; top: 0; z-index: 2; box-shadow: inset 0 -1px 0 var(--border); }
 .dt td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
 .dt tbody tr:hover td { background: var(--surface-hover); }
+.dt tr.clickable { cursor: pointer; }
+.dt .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dt tr.group td { background: var(--primary-soft); color: var(--primary-soft-text); font-weight: 700; font-size: 12.5px; text-transform: uppercase; letter-spacing: .03em; }
+.dt tr.total td { font-weight: 700; background: var(--surface-alt); }
+.dt tr.selected td { background: var(--primary-soft); }
 .empty { padding: 36px; text-align: center; color: var(--text-muted); }
 
 /* ---------------- Onglets ---------------- */
@@ -180,6 +200,7 @@ table.dt { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 /* Élément <dialog> natif : on annule les styles par défaut du navigateur
    (position, marges, padding, couleur) pour retrouver le rendu de la maquette. */
 .dialog { position: static; margin: 0; padding: 0; color: var(--text); background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); width: min(560px, 100%); max-width: none; max-height: calc(100vh - 40px); display: flex; flex-direction: column; border: 1px solid var(--border); }
+.dialog.wide { width: min(900px, 100%); }
 .dialog-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; }
 .dialog-body { padding: 4px 20px 16px; overflow-y: auto; }
 .dialog-foot { padding: 14px 20px; display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--border); }
@@ -188,3 +209,62 @@ table.dt { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 /* ---------------- Arbre du paramétrage : nœuds pliables ---------------- */
 .tree-toggle { width: 26px; height: 26px; padding: 0; flex: none; }
 .tree-toggle-vide { display: inline-block; width: 26px; flex: none; }
+
+/* ---------------- Responsive (identique à la maquette) ---------------- */
+@media (max-width: 1100px) {
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-main-side { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .page-head .row { width: 100%; }
+  .grid-3, .grid-2 { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .hide-sm { display: none !important; }
+  .content { padding: 16px; }
+  .topbar { padding: 0 16px; }
+}
+@media (max-width: 560px) {
+  .grid-4 { grid-template-columns: 1fr; }
+  .filters .field { width: 100%; }
+  .paper .boxes { grid-template-columns: 1fr; }
+}
+/* Petit écran : tableaux affichés en cartes (une carte par ligne, libellé de colonne à
+   gauche, valeur à droite). Les classes sont posées par TableCardsDirective. */
+@media (max-width: 640px) {
+  .table-wrap:has(.dt-cartes) { max-height: none; overflow: visible; }
+  table.dt-cartes, .dt-cartes tbody { display: block; width: 100%; }
+  .dt-cartes thead { display: none; }
+  .dt-cartes tbody { padding: 10px; }
+  .dt-cartes tr { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 6px 12px; margin-bottom: 10px; box-shadow: var(--shadow); }
+  .dt-cartes tr:last-child { margin-bottom: 0; }
+  .dt-cartes td { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border: 0; border-bottom: 1px dashed var(--border); text-align: right; background: transparent !important; min-width: 0; }
+  .dt-cartes td:last-child { border-bottom: 0; }
+  .dt-cartes td::before { content: attr(data-label); flex: none; max-width: 45%; text-align: left; color: var(--text-muted); font-size: 12.5px; font-weight: 500; }
+  .dt-cartes td:not([data-label])::before { display: none; }
+  .dt-cartes td > * { min-width: 0; }
+  .dt-cartes td.num { white-space: normal; }
+  /* Tête de carte : nom de l'élève, de l'enseignant… */
+  .dt-cartes td.cell-titre { order: -1; display: block; text-align: left; font-size: 14.5px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .dt-cartes td.cell-titre::before { display: none; }
+  .dt-cartes td.cell-index, .dt-cartes td.cell-vide { display: none; }
+  /* Pied de carte : boutons d'action */
+  .dt-cartes td.cell-actions { order: 99; justify-content: flex-end; flex-wrap: wrap; border-bottom: 0; padding-top: 10px; }
+  .dt-cartes td.cell-actions:empty { display: none; }
+  .dt-cartes td .input.note { max-width: 110px; }
+  .dt-cartes td > .progress { flex: 1; max-width: 55%; }
+  .dt-cartes tr.group td::before { text-transform: none; letter-spacing: 0; }
+  /* Lignes particulières */
+  .dt-cartes tr.ligne-pleine { padding: 0; border: 0; box-shadow: none; background: transparent; }
+  .dt-cartes tr.ligne-pleine td { display: block; text-align: center; border: 0; }
+  .dt-cartes tr.group { background: var(--primary-soft); border-color: transparent; box-shadow: none; margin-top: 14px; }
+  .dt-cartes tr.group td { color: var(--primary-soft-text); }
+  .dt-cartes tr.total { background: var(--surface-alt); font-weight: 700; }
+  .dt-cartes tr.selected { background: var(--primary-soft); border-color: var(--primary); }
+  .dt-cartes tbody tr:hover td { background: transparent; }
+  .dt-cartes tr.clickable:active { background: var(--surface-hover); }
+  /* Arbre du paramétrage : décalage des cartes selon la profondeur */
+  .dt-cartes tr.struct-niveau { margin-left: 12px; }
+  .dt-cartes tr.struct-classe { margin-left: 24px; }
+  .dt-cartes tr[class^="struct-"] .cell-titre > .row { padding-left: 0 !important; }
+}
+@media (max-width: 640px) { .hbar { grid-template-columns: 96px minmax(0, 1fr) 44px; } }

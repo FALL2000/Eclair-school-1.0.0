@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
+import { TableCardsDirective } from '../table-cards/table-cards.directive';
 
 // Colonne supplémentaire d'une ligne (après la colonne « libellé », avant la colonne des actions).
 export type HierarchyTreeCell =
@@ -44,7 +45,7 @@ export interface HierarchyTreeRow {
 @Component({
   selector: 'app-hierarchy-tree',
   standalone: true,
-  imports: [TranslateModule],
+  imports: [TranslateModule, TableCardsDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './hierarchy-tree.component.html',
   styleUrls: ['./hierarchy-tree.component.scss'],

@@ -48,17 +48,17 @@
       </button>
 
       @if (sidebarCollapsed()) {
-        <a class="topbar-brand" routerLink="/dashboard" aria-label="Eclair School">
+        <a class="topbar-brand hide-sm" routerLink="/dashboard" aria-label="Eclair School">
           <img src="/logo.svg" width="30" height="30" alt="" />
           <span><strong>Eclair</strong> School</span>
         </a>
       }
 
-      <div class="breadcrumb"><i class="pi pi-home" aria-hidden="true"></i><span>{{ ((currentLabel$ | async) ?? 'nav.navigation') | translate }}</span></div>
+      <div class="breadcrumb hide-sm"><i class="pi pi-home" aria-hidden="true"></i><span>{{ ((currentLabel$ | async) ?? 'nav.navigation') | translate }}</span></div>
       <div class="topbar-spacer"></div>
 
       @if (schoolYear$ | async; as schoolYear) {
-        <span class="tag info rounded"><i class="pi pi-calendar" aria-hidden="true"></i>{{ schoolYear.libelle }}</span>
+        <span class="tag info rounded hide-sm"><i class="pi pi-calendar" aria-hidden="true"></i>{{ schoolYear.libelle }}</span>
       }
       <div class="language-switch" [attr.aria-label]="'c.langue' | translate">
         <button type="button" [class.active]="(language$ | async) === 'fr'" (click)="setLanguage('fr')">FR</button>
@@ -72,7 +72,7 @@
         <div class="user-menu-container">
           <button class="user-chip" type="button" (click)="toggleUserMenu()" [attr.aria-expanded]="userMenuOpen()" aria-haspopup="menu">
             <span class="user-avatar" aria-hidden="true">{{ userInitials(authUser.user) }}</span>
-            <span class="user-details">
+            <span class="user-details hide-sm">
               <strong>{{ userDisplayName(authUser.user) }}</strong>
               <span>{{ authUser.is_super_admin ? ('role.superAdmin' | translate) : (authUser.roles[0] || '') }}</span>
             </span>

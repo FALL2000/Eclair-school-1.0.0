@@ -137,6 +137,7 @@ export class MatieresTabComponent {
       cells: [
         { kind: 'text-small', value: this.translate.instant('adm.nbMatieres', { n: matieres.length }) },
         { kind: 'text-small', value: this.translate.instant('adm.totalCoef', { n: totalCoef }) },
+        { kind: 'text-small', value: '' },
       ],
       childCount: matieres.length,
       canEdit: this.can('groupe_matiere_evalue:modifier'),
@@ -154,9 +155,9 @@ export class MatieresTabComponent {
     }
     return matieres.map((matiere) => ({
       key: `matiereEvalue:${matiere.id}`, kind: 'matiereEvalue', group: false, label: String(matiere.libelle),
-      tagLabelKey: `adm.type.${matiere.type || 'Ecrite'}`, tagStyle: 'secondary',
       inlineCode: String(matiere.code), depth: 1,
       cells: [
+        { kind: 'tag', value: this.translate.instant(`adm.type.${matiere.type || 'Ecrite'}`), tagStyle: 'secondary' },
         { kind: 'mono', value: matiere.coefficient === null || matiere.coefficient === undefined ? '-' : String(matiere.coefficient) },
         { kind: 'tag', value: this.baremeLibelle(matiere.id_bareme), tagStyle: matiere.id_bareme === 1 ? 'info' : 'warn' },
       ],
